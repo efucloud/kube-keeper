@@ -68,4 +68,5 @@ const (
 	ClusterAdmin                        = "efu-cluster-admin"
 	ClusterNamespaceAdmin               = "efu-namespace-admin"
 	SystemRoleAdmin                     = "admin"
+	PasswordSalt                        = "Cdq3rsd12&"
 )

@@ -42,6 +42,8 @@ type Account struct {
 	Language string `gorm:"type:varchar(255);column:language" json:"language" validate:"oneof=zh en" enum:"zh|en" description:"默认语言"`
 	//头像
 	Avatar string `gorm:"type:varchar(1000);column:avatar" json:"avatar" description:"头像"`
+	//密码哈希，使用bcrypt生成，不通过API返回
+	Password string `gorm:"type:varchar(255);column:password" json:"-" description:"密码哈希"`
 }
 
 func (t *Account) Indexes() (results map[string][]string) {

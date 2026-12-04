@@ -380,8 +380,15 @@ type AuthedUserInfo struct {
 }
 
 type OidcConfig struct {
-	Issuer   string `json:"issuer" validate:"required" description:"发行者"`
-	ClientId string `json:"clientId" validate:"required" description:"客户端ID"`
+	Enable   bool   `json:"enable" description:"是否启用OIDC认证"`
+	Issuer   string `json:"issuer" description:"发行者"`
+	ClientId string `json:"clientId" description:"客户端ID"`
+}
+
+// LoginByPassword 用户名/手机号码/邮箱 + 密码登录
+type LoginByPassword struct {
+	Username string `json:"username" validate:"required" description:"用户名、手机号码、邮箱或工号"`
+	Password string `json:"password" validate:"required" description:"密码"`
 }
 
 // LoginByOIDC OIDC登录
@@ -410,7 +417,7 @@ type OidcRequestToken struct {
 
 type UserClaims struct {
 	//组织用户ID
-	ID      string `json:"id" description:"用户ID"`
+	ID string `json:"id" description:"用户ID"`
 	// 用户名 组织内唯一必须由DNS-1123标签格式的单元组成
 	Username string `json:"username"`
 	// 昵称，如中文名

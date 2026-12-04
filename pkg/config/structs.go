@@ -9,10 +9,10 @@ type Config struct {
 	Redis             *RedisConfig    `json:"redis" yaml:"redis"`
 	LogConfig         *LogConfig      `json:"logConfig" yaml:"logConfig"`
 	OidcConfig        OidcConfig      `json:"oidcConfig" yaml:"oidcConfig" description:"认证配置"`
+	AdminAccount      AdminAccount    `json:"adminAccount" yaml:"adminAccount" description:"本地管理员账户配置，仅在OIDC关闭时生效"`
 	TokenConfig       TokenConfig     `json:"tokenConfig" yaml:"tokenConfig" description:"系统Token配置"`
 	ChatConfig        ChatConfig      `json:"chatConfig" yaml:"chatConfig" description:"大模型配置"`
 	HelmStore         HelmStoreConfig `json:"helmStore" yaml:"helmStore" description:"Helm商店配置"`
-	AdminEmails       []string        `json:"adminEmails" yaml:"adminEmails" description:"管理员邮箱列表"`
 	TerminalContainer string          `json:"terminalContainer" yaml:"terminalContainer" description:"终端容器"`
 }
 
@@ -41,9 +41,34 @@ type ChatConfig struct {
 }
 
 type OidcConfig struct {
-	ClientId     string `json:"clientId" yaml:"clientId" description:"客户端ID"`
-	ClientSecret string `json:"clientSecret" yaml:"clientSecret" description:"客户端密钥"`
-	Issuer       string `json:"issuer" yaml:"issuer" description:"发行者"`
+	Enable       bool     `json:"enable" yaml:"enable" description:"是否启用OIDC认证"`
+	ClientId     string   `json:"clientId" yaml:"clientId" description:"客户端ID"`
+	ClientSecret string   `json:"clientSecret" yaml:"clientSecret" description:"客户端密钥"`
+	Issuer       string   `json:"issuer" yaml:"issuer" description:"发行者"`
+	AdminEmails  []string `json:"adminEmails" yaml:"adminEmails" description:"OIDC管理员邮箱列表"`
+}
+
+type AdminAccount struct {
+	Username string `json:"username" yaml:"username" description:"管理员用户名"`
+	Password string `json:"password" yaml:"password" description:"管理员初始密码，仅在用户不存在或密码为空时使用"`
+	Nickname string `json:"nickname" yaml:"nickname" description:"管理员昵称"`
+	Email    string `json:"email" yaml:"email" description:"管理员邮箱"`
+	Phone    string `json:"phone" yaml:"phone" description:"管理员手机号码"`
+}
+
+func (a *AdminAccount) Default() {
+	if a.Username == "" {
+		a.Username = "admin"
+	}
+	if a.Nickname == "" {
+		a.Nickname = "系统管理员"
+	}
+	if a.Email == "" {
+		a.Email = "admin@efucloud.com"
+	}
+	if a.Phone == "" {
+		a.Phone = "13988888888"
+	}
 }
 
 type TokenConfig struct {

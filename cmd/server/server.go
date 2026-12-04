@@ -53,11 +53,16 @@ func run(o *options.ServerRunOptions, stopCh <-chan struct{}) (err error) {
 
 	migrations.DatabaseMigrate()
 	inital.InitializeDataDictionaries()
+	inital.InitializeAdminAccount()
 	apis.AddResources()
 
-	config2.AuthProvider, err = oidc.NewProvider(ctx, config2.ApplicationConfig.OidcConfig.Issuer)
-	if err != nil {
-		config2.Logger.Fatalf("get oidc config from: %s failed, err: %s", config2.ApplicationConfig.OidcConfig.Issuer, err)
+	if config2.ApplicationConfig.OidcConfig.Enable {
+		config2.AuthProvider, err = oidc.NewProvider(ctx, config2.ApplicationConfig.OidcConfig.Issuer)
+		if err != nil {
+			config2.Logger.Fatalf("get oidc config from: %s failed, err: %s", config2.ApplicationConfig.OidcConfig.Issuer, err)
+		}
+	} else {
+		config2.Logger.Info("OIDC authentication is disabled, using local password authentication")
 	}
 
 	go mcp.CleanupExpiredSessions()

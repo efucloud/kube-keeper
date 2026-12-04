@@ -39,6 +39,24 @@ func (repo *AccountRepository) GetAccountByUsername(ctx context.Context, usernam
 	}
 	return
 }
+
+func (repo *AccountRepository) GetAccountPasswordByID(ctx context.Context, id string) (password string, errorData common.ErrorData) {
+	var result struct {
+		Password string `gorm:"column:password"`
+	}
+	errorData.Err = repo.DB.WithContext(ctx).Table(models.AccountTableName).
+		Select("password").
+		Where("id = ? AND del_flag = ?", id, "active").
+		Take(&result).Error
+	if errorData.IsNotNil() {
+		errorData.ResponseCode = http.StatusInternalServerError
+		errorData.MsgCode = config2.MsgCodeGetRecordFailed
+	} else {
+		password = result.Password
+	}
+	return
+}
+
 func (repo *AccountRepository) SetRole(ctx context.Context, model dtos.AccountRole) (errorData common.ErrorData) {
 	columns := make(map[string]interface{})
 	columns["role"] = model.Role

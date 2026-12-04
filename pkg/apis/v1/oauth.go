@@ -3,11 +3,13 @@ package v1
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	filters2 "github.com/efucloud/kube-keeper/pkg/apis/filters"
 	config2 "github.com/efucloud/kube-keeper/pkg/config"
 	"github.com/efucloud/kube-keeper/pkg/models/dtos"
 	"github.com/efucloud/kube-keeper/pkg/services"
 	"net/http"
+	"strings"
 
 	"github.com/efucloud/common"
 	"github.com/efucloud/kube-keeper/pkg/utils"
@@ -48,17 +50,29 @@ func (r OAuthResource) AddWebService(ws *restful.WebService) {
 		Metadata(config2.FrontApiTag, "getAuthorizeInfo"))
 	ws.Route(ws.POST(config2.APIPrefix+apiExtend+"/oauth/oidc").
 		Doc("OIDC方式登录").
-		Notes("OIDC回调后前端给到后端的Code接口，用于换取第三方身份信息并签发系统Token，若用户在系统不存在，"+
-			"则根据组织是否允许自动注册来决定是否自动创建用户信息，若第一次是通过第三方登录，需要先设置密码，"+
-			"若组织设置了MFA则需要再次输入验证码，若用户没有绑定过验证器，则返回验证器的二维码和密钥").
+		Notes("仅在oidcConfig.enable为true时可用。OIDC回调后前端给到后端的Code接口，用于换取第三方身份信息并签发系统Token").
 		To(r.loginByOIDC).
 		Reads(dtos.LoginByOIDC{}).
 		Returns(http.StatusOK, "成功", dtos.AccessTokenResponse{}).
 		Returns(http.StatusBadRequest, "请求数据无法处理", dtos.ResponseError{}).
+		Returns(http.StatusForbidden, "OIDC认证未开启", dtos.ResponseError{}).
 		Returns(http.StatusInternalServerError, "内部处理逻辑错误", dtos.ResponseError{}).
 		Filter(filters2.ClientInfo).Filter(filters2.I18n).Filter(filters2.Log).
 		Metadata(restfulspec.KeyOpenAPITags, apiInfo.Tags()).
 		Metadata(config2.FrontApiTag, "loginByOidc"))
+	ws.Route(ws.POST(config2.APIPrefix+apiExtend+"/oauth/password").
+		Doc("用户名密码登录").
+		Notes("仅在oidcConfig.enable为false时可用，支持用户名、手机号码、邮箱或工号加密码登录").
+		To(r.loginByPassword).
+		Reads(dtos.LoginByPassword{}).
+		Returns(http.StatusOK, "成功", dtos.AccessTokenResponse{}).
+		Returns(http.StatusBadRequest, "请求数据无法处理", dtos.ResponseError{}).
+		Returns(http.StatusUnauthorized, "用户名或密码错误", dtos.ResponseError{}).
+		Returns(http.StatusForbidden, "密码认证未开启", dtos.ResponseError{}).
+		Returns(http.StatusInternalServerError, "内部处理逻辑错误", dtos.ResponseError{}).
+		Filter(filters2.ClientInfo).Filter(filters2.I18n).Filter(filters2.Log).
+		Metadata(restfulspec.KeyOpenAPITags, apiInfo.Tags()).
+		Metadata(config2.FrontApiTag, "loginByPassword"))
 }
 
 func (r OAuthResource) loginByOIDC(req *restful.Request, resp *restful.Response) {
@@ -91,11 +105,53 @@ func (r OAuthResource) loginByOIDC(req *restful.Request, resp *restful.Response)
 	}
 	common.ResponseSuccess(resp, result)
 }
+
+func (r OAuthResource) loginByPassword(req *restful.Request, resp *restful.Response) {
+	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
+	var (
+		errorData  common.ErrorData
+		result     dtos.AccessTokenResponse
+		loginParam dtos.LoginByPassword
+	)
+	ctx := context.Background()
+	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
+		ctx = reqCtx.(context.Context)
+	}
+	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	errorData.Err = json.NewDecoder(req.Request.Body).Decode(&loginParam)
+	if errorData.IsNotNil() {
+		errorData.MsgCode = config2.MsgCodeJsonDecodeFailed
+		errorData.ResponseCode = http.StatusBadRequest
+		errorData.Lang = lang
+		common.ResponseErrorMessage(ctx, req, resp, config2.Bundle, errorData)
+		return
+	}
+	loginParam.Username = strings.TrimSpace(loginParam.Username)
+	if loginParam.Username == "" || loginParam.Password == "" {
+		errorData.Err = errors.New("username and password are required")
+		errorData.MsgCode = config2.MsgCodeRequestDataInvalid
+		errorData.ResponseCode = http.StatusBadRequest
+		errorData.Lang = lang
+		common.ResponseErrorMessage(ctx, req, resp, config2.Bundle, errorData)
+		return
+	}
+
+	result, errorData = r.Svc.LoginByPassword(ctx, loginParam)
+	if errorData.IsNotNil() {
+		errorData.Lang = lang
+		common.ResponseErrorMessage(ctx, req, resp, config2.Bundle, errorData)
+		return
+	}
+	common.ResponseSuccess(resp, result)
+}
+
 func (r OAuthResource) oauthInfo(req *restful.Request, resp *restful.Response) {
-	common.ResponseSuccess(resp, dtos.OidcConfig{
-		Issuer:   config2.ApplicationConfig.OidcConfig.Issuer,
-		ClientId: config2.ApplicationConfig.OidcConfig.ClientId,
-	})
+	info := dtos.OidcConfig{Enable: config2.ApplicationConfig.OidcConfig.Enable}
+	if info.Enable {
+		info.Issuer = config2.ApplicationConfig.OidcConfig.Issuer
+		info.ClientId = config2.ApplicationConfig.OidcConfig.ClientId
+	}
+	common.ResponseSuccess(resp, info)
 }
 
 func (r OAuthResource) userinfo(req *restful.Request, resp *restful.Response) {

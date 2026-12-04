@@ -21,9 +21,19 @@ logConfig:
   compress: false
   production: true
 oidcConfig:
+  enable: true
   clientId: umtsnwb4nvehzfmwaimi5knql
   clientSecret: boowj4iujtvqinyw5grtmqzvpblcc6v7jhpxke5zhiktxn6zw3u
   issuer: https://eauth.efucloud.com
+  adminEmails:
+    - admin@efucloud.cn
+    - admin@efucloud.com
+adminAccount:
+  username: admin
+  password: replace-with-admin-password
+  nickname: 系统管理员
+  email: admin@efucloud.com
+  phone: "13988888888"
 tokenConfig:
   issuer: kube-keeper
   expireSeconds: 86400
@@ -37,7 +47,4 @@ chatConfig:
 helmStore:
   cacheDir: ""
   syncTimeout: 0
-adminEmails:
-  - admin@efucloud.cn
-  - admin@efucloud.com
 terminalContainer: registry.cn-shenzhen.aliyuncs.com/efucloud-public/k8s-tools:v1.0.0.03132013

@@ -40,12 +40,15 @@
 - `oidcConfig.clientId`
 - `oidcConfig.clientSecret`
 - `oidcConfig.issuer`
+- `oidcConfig.enable`
+- `oidcConfig.adminEmails`
+- `adminAccount.username`
+- `adminAccount.password`
 - `tokenConfig.issuer`
 - `tokenConfig.expireSeconds`
 - `chatConfig.address`
 - `chatConfig.apiKey`
 - `chatConfig.model`
-- `adminEmails`
 
 然后按顺序执行：
 
@@ -59,7 +62,30 @@ kubectl apply -f docs/kube-keeper.yaml
 
 ## OIDC 认证对接
 
-`kube-keeper` 通过运行时配置中的 `oidcConfig` 启用 OIDC 认证。
+`kube-keeper` 通过 `oidcConfig.enable` 控制是否启用 OIDC 认证：
+
+- `enable: true`：前端自动跳转到 OIDC 登录，`oidcConfig.adminEmails` 中的邮箱首次登录时自动获得管理员角色。
+- `enable: false`：使用本地用户名密码登录。应用启动时会按 `adminAccount` 检查数据库，若管理员不存在则创建；若管理员已存在但密码为空，则使用配置密码完成一次初始化。已有非空密码不会被覆盖。
+
+示例：
+
+```yaml
+oidcConfig:
+  enable: false
+  issuer: https://eauth.efucloud.com
+  clientId: your-client-id
+  clientSecret: your-client-secret
+  adminEmails:
+    - admin@efucloud.com
+adminAccount:
+  username: admin
+  password: change-me
+  nickname: 系统管理员
+  email: admin@efucloud.com
+  phone: "13988888888"
+```
+
+本地登录密码使用 bcrypt 哈希后存储在 `account.password` 字段，不会通过用户 API 返回。
 
 系统访问 Token 默认使用 `pkg/embeds/token` 下内置的 RSA 密钥对进行签名。
 
@@ -69,11 +95,12 @@ kubectl apply -f docs/kube-keeper.yaml
 
 - [efucloud/eauth](https://github.com/efucloud/eauth)
 
-在 `eauth` 中创建好 OIDC 客户端后，将以下配置写入 [docs/kube-keeper.yaml](/Users/cloudy/Documents/efucloud/kube-keeper/docs/kube-keeper.yaml)：
+在 `eauth` 中创建好 OIDC 客户端后，将以下配置写入 [deploy/kube-keeper.yaml](/Users/cloudy/Documents/efucloud/kube-keeper/deploy/kube-keeper.yaml)：
 
 - `issuer`
 - `clientId`
 - `clientSecret`
+- `enable: true`
 
 ## 许可证
 

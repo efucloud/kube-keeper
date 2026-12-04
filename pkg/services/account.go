@@ -83,6 +83,11 @@ func (svc *AccountService) GetAccountByUsername(ctx context.Context, name string
 	return result, errorData
 }
 
+func (svc *AccountService) GetAccountPasswordByID(ctx context.Context, id string) (password string, errorData common.ErrorData) {
+	svc.init(ctx)
+	return svc.repo.GetAccountPasswordByID(ctx, id)
+}
+
 func (svc *AccountService) ListAccountIds(ctx context.Context, accountIds []string) (results dtos.AccountDetailList, errorData common.ErrorData) {
 	svc.init(ctx)
 	results, errorData = svc.repo.ListAccountIds(ctx, accountIds)

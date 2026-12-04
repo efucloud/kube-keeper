@@ -110,6 +110,9 @@ func (c *Config) Init() {
 	}
 	logConfig(c.LogConfig)
 	c.OidcConfig.Issuer = strings.TrimSuffix(c.OidcConfig.Issuer, "/")
+	if !c.OidcConfig.Enable {
+		c.AdminAccount.Default()
+	}
 	if c.TokenConfig.Issuer == "" {
 		c.TokenConfig.Issuer = ApplicationName
 	}

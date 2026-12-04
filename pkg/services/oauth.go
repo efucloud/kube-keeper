@@ -3,6 +3,9 @@ package services
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"net/http"
+
 	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/efucloud/common"
 	"github.com/efucloud/kube-keeper/pkg/config"
@@ -23,6 +26,12 @@ func (svc *OAuthService) Userinfo(ctx context.Context, userId string) (userinfo 
 }
 
 func (svc *OAuthService) LoginByOIDC(ctx context.Context, loginParam dtos2.LoginByOIDC) (response dtos2.AccessTokenResponse, errorData common.ErrorData) {
+	if !config.ApplicationConfig.OidcConfig.Enable {
+		errorData.Err = errors.New("OIDC authentication is disabled")
+		errorData.MsgCode = config.MsgCodeOidcLoginDisabled
+		errorData.ResponseCode = http.StatusForbidden
+		return
+	}
 	var (
 		token    *oauth2.Token
 		userInfo *oidc.UserInfo
@@ -43,13 +52,21 @@ func (svc *OAuthService) LoginByOIDC(ctx context.Context, loginParam dtos2.Login
 			AccessToken: token.AccessToken,
 			TokenType:   "Bearer", // The UserInfo endpoint requires a bearer token as per RFC6750
 		}))
+		if errorData.IsNotNil() {
+			config.Logger.Error(errorData.Err)
+			return
+		}
 		var (
 			create dtos2.AccountCreate
 		)
 		accSvc := AccountService{}
-		_ = userInfo.Claims(&create)
+		errorData.Err = userInfo.Claims(&create)
+		if errorData.IsNotNil() {
+			config.Logger.Error(errorData.Err)
+			return
+		}
 		create.Role = "none"
-		if common.StringInArray(create.Email, config.ApplicationConfig.AdminEmails) {
+		if common.StringInArray(create.Email, config.ApplicationConfig.OidcConfig.AdminEmails) {
 			create.Role = "admin"
 		}
 		_, errorData = accSvc.CreateOrUpdateAccount(ctx, create)
@@ -62,8 +79,46 @@ func (svc *OAuthService) LoginByOIDC(ctx context.Context, loginParam dtos2.Login
 			config.Logger.Error(errorData.Err)
 			return
 		}
+		if !account.Enable {
+			errorData.Err = errors.New("account is disabled")
+			errorData.MsgCode = config.MsgCodeUsernameOrPasswordNotRight
+			errorData.ResponseCode = http.StatusUnauthorized
+			return
+		}
 	}
 	tokenSvc := SystemTokenService{}
 	response, errorData = tokenSvc.IssueAccessToken(ctx, account)
 	return
+}
+
+func (svc *OAuthService) LoginByPassword(ctx context.Context, loginParam dtos2.LoginByPassword) (response dtos2.AccessTokenResponse, errorData common.ErrorData) {
+	if config.ApplicationConfig.OidcConfig.Enable {
+		errorData.Err = errors.New("OIDC authentication is enabled")
+		errorData.MsgCode = config.MsgCodePasswordLoginDisabled
+		errorData.ResponseCode = http.StatusForbidden
+		return
+	}
+
+	invalidCredentials := func() (dtos2.AccessTokenResponse, common.ErrorData) {
+		errorData.Err = errors.New("username or password is not right")
+		errorData.MsgCode = config.MsgCodeUsernameOrPasswordNotRight
+		errorData.ResponseCode = http.StatusUnauthorized
+		return response, errorData
+	}
+
+	accSvc := AccountService{}
+	account, getErrorData := accSvc.GetAccountByUsername(ctx, loginParam.Username)
+	if getErrorData.IsNotNil() || account.ID == "" || !account.Enable {
+		return invalidCredentials()
+	}
+	passwordHash, getErrorData := accSvc.GetAccountPasswordByID(ctx, account.ID)
+	if getErrorData.IsNotNil() || passwordHash == "" {
+		return invalidCredentials()
+	}
+	if err := common.ComparePassword(passwordHash, loginParam.Password, config.PasswordSalt); err != nil {
+		return invalidCredentials()
+	}
+
+	tokenSvc := SystemTokenService{}
+	return tokenSvc.IssueAccessToken(ctx, account)
 }

@@ -37,9 +37,18 @@ func TestConfig(t *testing.T) {
 			Production: true,
 		},
 		OidcConfig: OidcConfig{
+			Enable:       true,
 			Issuer:       "https://eauth.efucloud.com",
 			ClientId:     "umtsnwb4nvehzfmwaimi5knql",
 			ClientSecret: "boowj4iujtvqinyw5grtmqzvpblcc6v7jhpxke5zhiktxn6zw3u",
+			AdminEmails:  []string{"admin@efucloud.cn", "admin@efucloud.com"},
+		},
+		AdminAccount: AdminAccount{
+			Username: "admin",
+			Password: "replace-with-admin-password",
+			Nickname: "系统管理员",
+			Email:    "admin@efucloud.com",
+			Phone:    "13988888888",
 		},
 		TokenConfig: TokenConfig{
 			Issuer:        "kube-keeper",
@@ -59,7 +68,6 @@ func TestConfig(t *testing.T) {
 			Password:   "",
 			MasterName: "",
 		},
-		AdminEmails: []string{"admin@efucloud.cn", "admin@efucloud.com"},
 		ChatConfig: ChatConfig{
 			UseTool: true,
 			//Address: "https://api.siliconflow.cn/v1",
