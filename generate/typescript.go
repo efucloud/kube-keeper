@@ -19,11 +19,6 @@ import (
 
 const ident = "  "
 
-type TypeScript struct {
-	structTypes map[string]reflect.Type
-	kinds       map[string]string
-}
-
 func generateTypescriptDefine(projectRoot, outputDir string) error {
 	dtoFiles, err := collectDTOFiles(path.Join(projectRoot, "pkg", "models", "dtos"))
 	if err != nil {
@@ -704,12 +699,4 @@ func ExtractStructs(item *ast.File) (structs map[string]*StructInformation) {
 		structs[n] = info
 	}
 	return structs
-}
-
-func extractFieldInformationFromStructField(structField *ast.StructType, fileUnresolveds map[token.Pos]*ast.Ident) (fi FieldInformation) {
-	fields := extractFieldsFromStructType(structField, fileUnresolveds, nil)
-	if len(fields) > 0 {
-		return fields[0]
-	}
-	return
 }

@@ -197,14 +197,14 @@ func (r ClusterResource) status(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config.ContextRequestLanguage, lang)
 	errorData.Err = req.ReadEntity(&model)
 	if errorData.IsNotNil() {
 		config.Logger.Errorf("decode json format data failed, err: %s", errorData.Err.Error())
@@ -229,7 +229,7 @@ func (r ClusterResource) syncNamespace(req *restful.Request, resp *restful.Respo
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -244,7 +244,7 @@ func (r ClusterResource) deleteClusterSupperUser(req *restful.Request, resp *res
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -266,7 +266,7 @@ func (r ClusterResource) listClusterUser(req *restful.Request, resp *restful.Res
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -289,7 +289,7 @@ func (r ClusterResource) createClusterSupperUser(req *restful.Request, resp *res
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -305,7 +305,7 @@ func (r ClusterResource) createClusterSupperUser(req *restful.Request, resp *res
 	}
 
 	perSvc := k8scluster2.PermissionService{}
-	result, errorData = perSvc.AddClusterSupperAccount(ctx, req.Attribute(config.RequestUserId).(string),
+	result, errorData = perSvc.AddClusterSupperAccount(ctx, req.Attribute(string(config.RequestUserId)).(string),
 		req.PathParameter("cluster"), model)
 	if errorData.IsNotNil() {
 		errorData.Lang = lang
@@ -328,7 +328,7 @@ func (r ClusterResource) getById(req *restful.Request, resp *restful.Response) {
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config.ContextRequestLanguage, lang)
 
 	id := req.PathParameter("id")
 
@@ -348,7 +348,7 @@ func (r ClusterResource) getByCode(req *restful.Request, resp *restful.Response)
 		result    dtos2.ClusterDetail
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -377,14 +377,14 @@ func (r ClusterResource) delete(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config.ContextRequestLanguage, lang)
 
 	errorData.Err = req.ReadEntity(&model)
 	if errorData.IsNotNil() {
@@ -412,7 +412,7 @@ func (r ClusterResource) create(req *restful.Request, resp *restful.Response) {
 		model     dtos2.ClusterCreate
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -452,7 +452,7 @@ func (r ClusterResource) update(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -490,7 +490,7 @@ func (r ClusterResource) list(req *restful.Request, resp *restful.Response) {
 		results   dtos2.ClusterDetailList
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

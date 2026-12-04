@@ -97,7 +97,7 @@ func (cp ProxyResource) AddWebService(ws *restful.WebService) {
 }
 func (cp ProxyResource) proxy(req *restful.Request, resp *restful.Response) {
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, req.Attribute(config2.RequestLanguage))
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, req.Attribute(config2.RequestLanguage))
 	address := req.PathParameter("address")
 	if !strings.HasPrefix(address, "/") {
 		address = "/" + address
@@ -136,7 +136,7 @@ func (cp ProxyResource) proxy(req *restful.Request, resp *restful.Response) {
 	requestInfo = k8scluster2.GetRequestInfo(req)
 	// 判断当前用户是否在系统中配置作为集群用户
 	clusterAccSvc := services2.ClusterAccountService{}
-	clusterAccount, errorData = clusterAccSvc.GetClusterAccountInfoByAccountID(ctx, requestInfo, req.Attribute(config2.RequestUserId).(string))
+	clusterAccount, errorData = clusterAccSvc.GetClusterAccountInfoByAccountID(ctx, requestInfo, req.Attribute(string(config2.RequestUserId)).(string))
 	if errorData.IsNotNil() {
 		common.ResponseErrorMessage(ctx, req, resp, config2.Bundle, errorData)
 		return
@@ -172,9 +172,7 @@ func (cp ProxyResource) proxy(req *restful.Request, resp *restful.Response) {
 	request.URL, _ = url.Parse(address)
 	request.RequestURI = address
 	request.Host = u.Host
-	if queries != nil {
-		request.URL.RawQuery = queries.Encode()
-	}
+	request.URL.RawQuery = queries.Encode()
 
 	request.Header.Set("X-Real-Ip", req.Request.RemoteAddr)
 	if req.Request.Method == http.MethodPatch {

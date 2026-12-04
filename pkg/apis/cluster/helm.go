@@ -103,7 +103,7 @@ func (r HelmResource) AddWebService(ws *restful.WebService) {
 
 func (r HelmResource) installStoreChart(req *restful.Request, resp *restful.Response) {
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -127,7 +127,7 @@ func (r HelmResource) getValues(req *restful.Request, resp *restful.Response) {
 		model     dtos.HelmValues
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -142,7 +142,7 @@ func (r HelmResource) helmUninstall(req *restful.Request, resp *restful.Response
 	)
 	helmSvc := k8scluster2.HelmService{}
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -162,7 +162,7 @@ func (r HelmResource) installHistory(req *restful.Request, resp *restful.Respons
 		results     []*rspb.Release
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -181,7 +181,7 @@ func (r HelmResource) helmRelease(req *restful.Request, resp *restful.Response) 
 		model     structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

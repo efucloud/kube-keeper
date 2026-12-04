@@ -39,7 +39,7 @@ var upgrader = websocket.Upgrader{
 
 func (svc *PodService) CreateClusterTerminalPod(req *restful.Request, resp *restful.Response) {
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -56,7 +56,7 @@ func (svc *PodService) CreateClusterTerminalPod(req *restful.Request, resp *rest
 		writeResult()
 	}
 
-	accountValue := req.Attribute(config2.RequestUserId)
+	accountValue := req.Attribute(string(config2.RequestUserId))
 	accountId, _ := accountValue.(string)
 	accountId = strings.TrimSpace(accountId)
 	clusterCode := strings.TrimSpace(req.PathParameter("cluster"))
@@ -403,7 +403,7 @@ func (svc *PodService) PodContainerLog(req *restful.Request, resp *restful.Respo
 		account     dtos2.AccountDetail
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -415,7 +415,7 @@ func (svc *PodService) PodContainerLog(req *restful.Request, resp *restful.Respo
 		config2.Logger.Errorf("access: %s upgrade failed: %v", requestInfo.String(), err)
 		return
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	go func() {
 		for {
 			if _, _, readErr := conn.NextReader(); readErr != nil {
@@ -470,7 +470,7 @@ func (svc *PodService) PodContainerLog(req *restful.Request, resp *restful.Respo
 		_ = conn.WriteMessage(websocket.TextMessage, []byte(fmt.Sprintf("get pod logs failed: %s", err.Error())))
 		return
 	}
-	defer stream.Close()
+	defer func() { _ = stream.Close() }()
 	buf := make([]byte, 1024)
 	// 在 for 循环中增加 context 检查
 	for {
@@ -516,7 +516,7 @@ func (svc *PodService) PodTerminal(req *restful.Request, resp *restful.Response)
 	)
 
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -531,7 +531,7 @@ func (svc *PodService) PodTerminal(req *restful.Request, resp *restful.Response)
 		return
 	}
 	defer func() {
-		pty.Close()
+		_ = pty.Close()
 	}()
 	accSvc := database2.AccountService{}
 	account, _ = accSvc.GetAccountByID(ctx, requestInfo.AccountId)
@@ -540,7 +540,7 @@ func (svc *PodService) PodTerminal(req *restful.Request, resp *restful.Response)
 	requestInfo.Email = account.Email
 	if len(requestInfo.AccountId) == 0 {
 		errorData.Err = fmt.Errorf("can't get account information from request, request data cluster: %s", requestInfo.ClusterCode)
-		pty.Write([]byte(errorData.Err.Error()))
+		_, _ = pty.Write([]byte(errorData.Err.Error()))
 		return
 	}
 	_, clientSet, errorData = GetClusterAndUserClientSet(ctx, requestInfo)
@@ -550,19 +550,19 @@ func (svc *PodService) PodTerminal(req *restful.Request, resp *restful.Response)
 		return
 	}
 	if clientSet == nil {
-		pty.WriteString("can't build user cluster client set")
+		_, _ = pty.WriteString("can't build user cluster client set")
 		return
 	}
 	pod, err := clientSet.K8sClientSet.CoreV1().Pods(requestInfo.Namespace).Get(ctx, podName, metav1.GetOptions{})
 	if err != nil {
 		msg := fmt.Sprintf("pod terminal failed, can't get namespace: %s pod: %s, err: %v\n", requestInfo.Namespace, podName, err)
-		pty.Write([]byte(msg))
+		_, _ = pty.Write([]byte(msg))
 		return
 	}
 	if pod.Status.Phase == corev1.PodSucceeded || pod.Status.Phase == corev1.PodFailed {
 		msg := fmt.Sprintf("cannot exec into a container in a completed pod; current phase is %s", pod.Status.Phase)
 		config2.Logger.Error(msg)
-		pty.Write([]byte(msg))
+		_, _ = pty.Write([]byte(msg))
 		return
 	}
 	var podContainer string

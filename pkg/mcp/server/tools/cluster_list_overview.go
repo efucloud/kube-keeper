@@ -38,7 +38,7 @@ func GetClusterResourcesOverview() (mcp.Tool, func(context.Context, mcp.CallTool
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		// === 1. Context ===
 
-		clusterCode, ok := ctx.Value(config.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config.ContextRequestClusterCode).(string)
 		if !ok {
 			return mcp.NewToolResultError("missing cluster code"), nil
 		}

@@ -140,7 +140,7 @@ func (r ClusterNamespaceResource) namespaceImageDownload(req *restful.Request, r
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -152,7 +152,7 @@ func (r ClusterNamespaceResource) namespaceImageConfigFile(req *restful.Request,
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -170,7 +170,7 @@ func (r ClusterNamespaceResource) namespaceImageSearch(req *restful.Request, res
 		//errorData  common.ErrorData
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -183,7 +183,7 @@ func (r ClusterNamespaceResource) namespaceDelete(req *restful.Request, resp *re
 		errorData   common.ErrorData
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -205,7 +205,7 @@ func (r ClusterNamespaceResource) listNamespaceImagePullSecret(req *restful.Requ
 		secrets     []string
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -221,7 +221,7 @@ func (r ClusterNamespaceResource) dashboard(req *restful.Request, resp *restful.
 		dashboard   dtos2.NamespaceDashboard
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

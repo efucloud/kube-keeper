@@ -66,7 +66,7 @@ func GetPodLogs() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.Ca
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		// === 1. 提取上下文信息 ===
 
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			config2.Logger.Error("missing cluster code in context")
 			return mcp.NewToolResultError("missing cluster code in context"), nil
@@ -196,7 +196,7 @@ func GetPodLogs() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.Ca
 		if err != nil {
 			return mcp.NewToolResultError(fmt.Sprintf("failed to retrieve logs: %v", err)), nil
 		}
-		defer stream.Close()
+		defer func() { _ = stream.Close() }()
 
 		buf := new(bytes.Buffer)
 		if _, err := io.Copy(buf, stream); err != nil {

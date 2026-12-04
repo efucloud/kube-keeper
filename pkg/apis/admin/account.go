@@ -133,14 +133,14 @@ func (r AccountResource) status(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 
 	errorData.Err = req.ReadEntity(&model)
 	if errorData.IsNotNil() {
@@ -170,14 +170,14 @@ func (r AccountResource) systemRole(req *restful.Request, resp *restful.Response
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 
 	errorData.Err = req.ReadEntity(&model)
 	if errorData.IsNotNil() {
@@ -211,7 +211,7 @@ func (r AccountResource) get(req *restful.Request, resp *restful.Response) {
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 
 	id := req.PathParameter("id")
 
@@ -232,14 +232,14 @@ func (r AccountResource) delete(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 
 	errorData.Err = req.ReadEntity(&model)
 	if errorData.IsNotNil() {
@@ -268,14 +268,14 @@ func (r AccountResource) create(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 
 	errorData.Err = req.ReadEntity(&model)
 	if errorData.IsNotNil() {
@@ -308,14 +308,14 @@ func (r AccountResource) update(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 
 	errorData.Err = req.ReadEntity(&model)
 	if errorData.IsNotNil() {
@@ -344,14 +344,14 @@ func (r AccountResource) list(req *restful.Request, resp *restful.Response) {
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 
 	current, pageSize, order := common.GetRequestPaginationInformation(req)
 	queryParam := &common.QueryParam{}

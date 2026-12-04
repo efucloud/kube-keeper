@@ -139,9 +139,10 @@ func (api ApiData) GenerateAPI() (content string, entries, functions []string) {
 			content += fmt.Sprintf("  formData.append('%s', %s);\n", name, name)
 		}
 	}
-	if api.ResponseModel == "ArrayString" {
+	switch api.ResponseModel {
+	case "ArrayString":
 		api.ResponseModel = "string[]"
-	} else if api.ResponseModel == "ArrayUint" {
+	case "ArrayUint":
 		api.ResponseModel = "number[]"
 	}
 	if len(api.ResponseModel) > 0 && api.ResponseModel != "string" {
@@ -188,9 +189,10 @@ func (api ApiData) Params() string {
 		queryParam := ""
 		for _, name := range api.parameterNames() {
 			item := api.Parameters[name]
-			if item.Position == "path" {
+			switch item.Position {
+			case "path":
 				pathParam += fmt.Sprintf("    %s: %s;// %s\n", item.Name, item.DataType, item.Description)
-			} else if item.Position == "query" {
+			case "query":
 				require := "?"
 				if item.Required {
 					require = ""
@@ -204,9 +206,9 @@ func (api ApiData) Params() string {
 				//}
 				queryParam += fmt.Sprintf("    %s%s: %s;// %s\n", item.Name, require, item.DataType, item.Description)
 
-			} else if item.Position == "form" {
+			case "form":
 				formParam += fmt.Sprintf("    %s: %s;// %s\n", item.Name, item.DataType, item.Description)
-			} else if item.Position == "multipart/form-data" {
+			case "multipart/form-data":
 				fmt.Println("wer")
 			}
 		}
@@ -359,7 +361,6 @@ func (rest *RestAPI) Generate() {
 		}
 		rest.fileFunctions[api.DocumentName] = functions
 	}
-	return
 }
 func (rest *RestAPI) ParserRoutes() {
 	allRoutes := make(map[string]restful.Route)
@@ -431,7 +432,7 @@ func (rest *RestAPI) ParserRoutes() {
 			api.Parameters[p.Name] = p
 			if route.ReadSample != nil {
 				read := reflect.ValueOf(route.ReadSample).Type()
-				if read != nil && read.Kind() != reflect.String {
+				if read.Kind() != reflect.String {
 					k := strings.TrimPrefix(read.Name(), "*")
 					if strings.Contains(k, ".") {
 						sp := strings.Split(k, ".")
@@ -443,7 +444,7 @@ func (rest *RestAPI) ParserRoutes() {
 			}
 			if route.WriteSample != nil {
 				write := reflect.ValueOf(route.WriteSample).Type()
-				if write != nil && write.Kind() != reflect.String {
+				if write.Kind() != reflect.String {
 					if write.Kind() != reflect.Slice {
 						k := strings.TrimPrefix(write.Name(), "*")
 						if strings.Contains(k, ".") {
@@ -462,22 +463,10 @@ func (rest *RestAPI) ParserRoutes() {
 						if len(api.ResponseModel) == 0 {
 							api.ResponseModel = successRes.Name()
 						}
-						if successRes != nil {
-							if successRes.Kind().String() == reflect.Pointer.String() || successRes.Kind().String() == reflect.Struct.String() {
-								api.Response[res.Code] = successRes.Name()
-							}
+						if successRes.Kind().String() == reflect.Pointer.String() || successRes.Kind().String() == reflect.Struct.String() {
+							api.Response[res.Code] = successRes.Name()
 						}
 					}
-				} else {
-					//if res.Model != nil {
-					//	mo := reflect.ValueOf(res.Model).Type()
-					//	if mo != nil {
-					//		if mo.Kind().String() == reflect.Pointer.String() || mo.Kind().String() == reflect.Struct.String() {
-					//			api.Response[res.Code] = GetStructFieldDescription(mo)
-					//		}
-					//	}
-					//}
-
 				}
 			}
 		}

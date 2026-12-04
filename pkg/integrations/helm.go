@@ -22,7 +22,6 @@ import (
 type Helm struct {
 	URL         string
 	ctx         context.Context
-	restConfig  *restclient.Config
 	configFlags *genericclioptions.ConfigFlags
 	APIServer   *string
 	CertFile    *string

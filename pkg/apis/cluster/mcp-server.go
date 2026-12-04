@@ -36,11 +36,11 @@ func (r ServerResource) AddWebService(ws *restful.WebService) {
 }
 func (r ServerResource) handleRequest(req *restful.Request, resp *restful.Response) {
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestClusterCode, req.PathParameter("cluster"))
+	ctx = context.WithValue(ctx, config2.ContextRequestClusterCode, req.PathParameter("cluster"))
 	body, _ := io.ReadAll(req.Request.Body)
 	response := server.McpServer.HandleMessage(ctx, body)
 	if response == nil {

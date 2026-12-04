@@ -73,20 +73,6 @@ func emitTaskStatus(ctx context.Context, ch chan<- StreamEvent, req ChatRequest,
 	return emitEvent(ctx, ch, newStreamEnvelope(req, EnvelopeTypeEventMsg, payload))
 }
 
-func emitAgentMessage(ctx context.Context, ch chan<- StreamEvent, req ChatRequest, runID, phase, message string, data map[string]any) bool {
-	payload := map[string]any{
-		"type":      "agent_message",
-		"runId":     runID,
-		"sessionId": req.SessionId,
-		"phase":     firstNonEmpty(strings.TrimSpace(phase), "commentary"),
-		"message":   strings.TrimSpace(message),
-	}
-	if len(data) > 0 {
-		payload["data"] = sanitizeEventDataMap(data)
-	}
-	return emitEvent(ctx, ch, newStreamEnvelope(req, EnvelopeTypeEventMsg, payload))
-}
-
 func emitRunComplete(ctx context.Context, ch chan<- StreamEvent, req ChatRequest, runID, status, finishReason string, data map[string]any) bool {
 	payload := map[string]any{
 		"runId":        runID,
@@ -251,7 +237,7 @@ func emitToolCall(ctx context.Context, ch chan<- StreamEvent, req ChatRequest, s
 	for k, v := range extra {
 		data[k] = v
 	}
-	title := "execution detail"
+	var title string
 	if isEnglishChatLanguage(req.Context.Language) {
 		title = "execution detail"
 	} else {
@@ -280,7 +266,7 @@ func emitToolResult(ctx context.Context, ch chan<- StreamEvent, req ChatRequest,
 	for k, v := range extra {
 		data[k] = v
 	}
-	title := "execution detail"
+	var title string
 	if isEnglishChatLanguage(req.Context.Language) {
 		title = "execution detail"
 	} else {
@@ -314,19 +300,4 @@ func buildToolResultPreview(req ChatRequest, status, errText string) string {
 		return "This step completed. Expand the result to inspect whether it matches the intended goal."
 	}
 	return "该步骤已完成，可展开结果查看是否符合预期目标。"
-}
-
-func emitStatus(ctx context.Context, ch chan<- StreamEvent, req ChatRequest, kind string, data map[string]any) bool {
-	runID := ""
-	if data != nil {
-		runID = safeString(data["runId"])
-	}
-	status := strings.TrimSpace(kind)
-	if strings.HasPrefix(status, "run.") {
-		status = strings.TrimPrefix(status, "run.")
-	}
-	return emitTaskStatus(ctx, ch, req, runID, status, map[string]any{
-		"kind": kind,
-		"data": data,
-	})
 }

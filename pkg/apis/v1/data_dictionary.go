@@ -45,7 +45,7 @@ func (r DataDictionaryResource) AddWebService(ws *restful.WebService) {
 
 func dictionaryContext(req *restful.Request) (context.Context, string) {
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if value := req.Attribute(config.RequestContext); value != nil {
 		ctx = value.(context.Context)
 	}

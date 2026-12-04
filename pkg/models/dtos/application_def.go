@@ -23,7 +23,7 @@ type ParameterDefinitions []ParameterDefinition
 func (ParameterDefinitions) GormDataType() string { return "jsonmap" }
 
 func (ParameterDefinitions) GormDBDataType(db *gorm.DB, _ *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":

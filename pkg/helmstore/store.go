@@ -203,7 +203,7 @@ func (s *Store) sync(ctx context.Context, repository RepositoryConfig) (resultEr
 	if err != nil {
 		return fmt.Errorf("sync helm repository %q: %w", repository.Name, err)
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		return fmt.Errorf("sync helm repository %q: unexpected HTTP status %s", repository.Name, response.Status)
 	}
@@ -218,7 +218,7 @@ func (s *Store) sync(ctx context.Context, repository RepositoryConfig) (resultEr
 		return fmt.Errorf("create helm repository temporary index %q: %w", repository.Name, err)
 	}
 	temporaryPath := temporary.Name()
-	defer os.Remove(temporaryPath)
+	defer func() { _ = os.Remove(temporaryPath) }()
 	written, copyErr := io.Copy(temporary, io.LimitReader(response.Body, maxIndexSize+1))
 	closeErr := temporary.Close()
 	if copyErr != nil {
@@ -361,7 +361,7 @@ func (s *Store) LoadChart(ctx context.Context, repositoryID, chartName, chartVer
 	if err != nil {
 		return nil, fmt.Errorf("download helm chart %q version %q: %w", chartName, chartVersion, err)
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 		return nil, fmt.Errorf("download helm chart %q version %q: unexpected HTTP status %s", chartName, chartVersion, response.Status)
 	}
@@ -467,13 +467,13 @@ func toChartVersion(repository RepositoryConfig, chartName string, version *helm
 	}
 	result := ChartVersion{RepositoryID: repository.ID, Repository: repository.Name, Name: chartName, Version: version.Version, URLs: urls, Digest: version.Digest, Created: version.Created}
 	if version.Metadata != nil {
-		result.AppVersion = version.Metadata.AppVersion
-		result.Description = version.Metadata.Description
-		result.Home = version.Metadata.Home
-		result.Icon = version.Metadata.Icon
-		result.Deprecated = version.Metadata.Deprecated
-		result.Keywords = version.Metadata.Keywords
-		result.Sources = version.Metadata.Sources
+		result.AppVersion = version.AppVersion
+		result.Description = version.Description
+		result.Home = version.Home
+		result.Icon = version.Icon
+		result.Deprecated = version.Deprecated
+		result.Keywords = version.Keywords
+		result.Sources = version.Sources
 	}
 	return result
 }

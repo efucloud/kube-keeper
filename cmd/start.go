@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"github.com/efucloud/kube-keeper/cmd/server"
 	"math/rand"
 	"os"
@@ -15,5 +16,8 @@ func main() {
 	}
 	command := server.NewRunnerServerCommand()
 	command.Flags().SortFlags = true
-	command.Execute()
+	if err := command.Execute(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }

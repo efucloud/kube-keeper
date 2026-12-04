@@ -45,7 +45,7 @@ func GetHelmChartValues() (mcp.Tool, func(context.Context, mcp.CallToolRequest) 
 			return mcp.NewToolResultError("namespace and chart are required"), nil
 		}
 
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			config2.Logger.Error("missing cluster code in context")
 			return mcp.NewToolResultError("missing cluster code in context"), nil
@@ -82,7 +82,7 @@ func GetHelmChartValues() (mcp.Tool, func(context.Context, mcp.CallToolRequest) 
 		if err != nil {
 			return mcp.NewToolResultError(fmt.Sprintf("failed to create temp dir: %v", err)), nil
 		}
-		defer os.RemoveAll(tempDir)
+		defer func() { _ = os.RemoveAll(tempDir) }()
 
 		// 构造 downloader
 		downloader := &downloader.ChartDownloader{
@@ -105,6 +105,9 @@ func GetHelmChartValues() (mcp.Tool, func(context.Context, mcp.CallToolRequest) 
 		}
 
 		valuesYAML, err := yaml.Marshal(ch.Values)
+		if err != nil {
+			return mcp.NewToolResultError(fmt.Sprintf("failed to marshal chart values: %v", err)), nil
+		}
 
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{

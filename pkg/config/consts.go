@@ -31,18 +31,22 @@ const (
 	FrontApiTag     = "FrontApiTag"
 )
 
+type ContextValueKey string
+
 const (
-	RequestClusterCode     = "RequestClusterCode"
-	RequestAccount         = "RequestAccount"
-	RequestLanguage        = "RequestLanguage"
-	AuthHeader             = "Authorization"
-	ClusterAuthHeader      = "ClusterId-Authorization"
-	RequestContext         = "RequestContext"
-	RequestUserId          = "RequestUserId"
-	RequestAgent           = "RequestAgent"
-	RequestRemote          = "RequestRemote"
-	RequestWebOnly         = "X-EfuCloud-Web"
-	RequestUserAgentHeader = "X-Agent"
+	RequestClusterCode                        = "RequestClusterCode"
+	ContextRequestClusterCode ContextValueKey = "RequestClusterCode"
+	RequestAccount                            = "RequestAccount"
+	RequestLanguage                           = "RequestLanguage"
+	ContextRequestLanguage    ContextValueKey = "RequestLanguage"
+	AuthHeader                                = "Authorization"
+	ClusterAuthHeader                         = "ClusterId-Authorization"
+	RequestContext                            = "RequestContext"
+	RequestUserId             ContextValueKey = "RequestUserId"
+	RequestAgent              ContextValueKey = "RequestAgent"
+	RequestRemote             ContextValueKey = "RequestRemote"
+	RequestWebOnly                            = "X-EfuCloud-Web"
+	RequestUserAgentHeader                    = "X-Agent"
 )
 const (
 	ClusterOpenshift = "Openshift"

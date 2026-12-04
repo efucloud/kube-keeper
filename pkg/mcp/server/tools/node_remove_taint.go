@@ -56,7 +56,7 @@ func RemoveTaintFromNode() (mcp.Tool, func(context.Context, mcp.CallToolRequest)
 			return mcp.NewToolResultError("invalid taint effect. Must be NoSchedule, PreferNoSchedule, or NoExecute"), nil
 		}
 
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			config2.Logger.Error("missing cluster code in context")
 			return mcp.NewToolResultError("missing cluster code in context"), nil

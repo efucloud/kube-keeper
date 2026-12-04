@@ -49,7 +49,7 @@ func (r ApplicationResource) list(req *restful.Request, resp *restful.Response) 
 	common.QueryEqual("cluster_code", req.PathParameter("cluster"), query)
 	common.QueryEqual("namespace", req.PathParameter("namespace"), query)
 	if !marketRequestIsAdmin(ctx, req) {
-		common.QueryEqual("creator_id", req.Attribute(config.RequestUserId).(string), query)
+		common.QueryEqual("creator_id", req.Attribute(string(config.RequestUserId)).(string), query)
 	}
 	common.RequestQuery("search:releaseName;applicationName", common.ParamTypeString, common.QueryTypeLike, req, query)
 	common.RequestQuery("status", common.ParamTypeString, common.QueryTypeEqual, req, query)
@@ -98,6 +98,6 @@ func applicationRecordAccessible(ctx context.Context, req *restful.Request, reco
 	if marketRequestIsAdmin(ctx, req) {
 		return true
 	}
-	accountID, ok := req.Attribute(config.RequestUserId).(string)
+	accountID, ok := req.Attribute(string(config.RequestUserId)).(string)
 	return ok && accountID != "" && record.CreatorId == accountID
 }

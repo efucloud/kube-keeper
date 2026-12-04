@@ -123,11 +123,8 @@ func (repo *ClusterRepository) ChangeStatusCluster(ctx context.Context, model dt
 	errorData.Err = repo.DB.WithContext(ctx).Table(models.ClusterTableName).Where("id IN (?)", model.Ids).
 		UpdateColumns(columns).Error
 	if errorData.IsNotNil() {
-
 		errorData.ResponseCode = http.StatusInternalServerError
 		errorData.MsgCode = config2.MsgCodeUpdateRecordFailed
-	} else {
-		//todo 多条更新
 	}
 	return
 }

@@ -1,27 +1,39 @@
 module github.com/efucloud/kube-keeper
 
-go 1.26.4
+go 1.27.2
 
 require (
 	github.com/coreos/go-oidc/v3 v3.13.0
 	github.com/efucloud/common v0.0.0-20260102094602-d9a4047cb4a7
 	github.com/emicklei/go-restful-openapi/v2 v2.11.0
 	github.com/emicklei/go-restful/v3 v3.12.2
+	github.com/ghodss/yaml v1.0.0
 	github.com/glebarez/sqlite v1.11.0
-	github.com/go-openapi/spec v0.21.0 // indirect
 	github.com/go-playground/validator/v10 v10.25.0
+	github.com/go-sql-driver/mysql v1.8.1
 	github.com/golang-jwt/jwt/v5 v5.2.2
+	github.com/google/gnostic-models v0.7.0
+	github.com/google/go-containerregistry v0.20.7
+	github.com/google/jsonschema-go v0.4.2
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
+	github.com/mark3labs/mcp-go v0.43.2
 	github.com/nicksnyder/go-i18n/v2 v2.6.0
+	github.com/oklog/ulid/v2 v2.1.1
 	github.com/openshift/client-go v0.0.0-20251015124057-db0dee36e235
 	github.com/prometheus/client_golang v1.23.2
+	github.com/prometheus/common v0.66.1
+	github.com/redis/go-redis/v9 v9.7.3
 	github.com/robfig/cron/v3 v3.0.1
+	github.com/sashabaranov/go-openai v1.41.2
 	github.com/spf13/cobra v1.10.2
+	github.com/stretchr/testify v1.11.1
 	github.com/tkrajina/go-reflector v0.5.8
 	gitlab.com/gitlab-org/api/client-go v0.160.0
 	go.uber.org/zap v1.27.0
 	golang.org/x/crypto v0.52.0
 	golang.org/x/oauth2 v0.36.0
+	google.golang.org/adk v1.4.0
+	google.golang.org/genai v1.57.0
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 	gopkg.in/yaml.v3 v3.0.1
 	gorm.io/datatypes v1.2.5
@@ -33,24 +45,7 @@ require (
 	k8s.io/apimachinery v0.35.1
 	k8s.io/cli-runtime v0.35.1
 	k8s.io/client-go v0.35.1
-	k8s.io/klog/v2 v2.130.1 // indirect
 	k8s.io/metrics v0.35.1
-)
-
-require (
-	github.com/ghodss/yaml v1.0.0
-	github.com/go-sql-driver/mysql v1.8.1
-	github.com/google/gnostic-models v0.7.0
-	github.com/google/go-containerregistry v0.20.7
-	github.com/google/jsonschema-go v0.4.2
-	github.com/mark3labs/mcp-go v0.43.2
-	github.com/oklog/ulid/v2 v2.1.1
-	github.com/prometheus/common v0.66.1
-	github.com/redis/go-redis/v9 v9.7.3
-	github.com/sashabaranov/go-openai v1.41.2
-	github.com/stretchr/testify v1.11.1
-	google.golang.org/adk v1.4.0
-	google.golang.org/genai v1.57.0
 )
 
 require (
@@ -99,6 +94,7 @@ require (
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-openapi/jsonpointer v0.21.0 // indirect
 	github.com/go-openapi/jsonreference v0.21.0 // indirect
+	github.com/go-openapi/spec v0.21.0 // indirect
 	github.com/go-openapi/swag v0.23.0 // indirect
 	github.com/go-playground/locales v0.14.1 // indirect
 	github.com/go-playground/universal-translator v0.18.1 // indirect
@@ -196,6 +192,7 @@ require (
 	gotest.tools/v3 v3.4.0 // indirect
 	k8s.io/apiserver v0.35.1 // indirect
 	k8s.io/component-base v0.35.1 // indirect
+	k8s.io/klog/v2 v2.130.1 // indirect
 	k8s.io/kube-openapi v0.0.0-20250910181357-589584f1c912 // indirect
 	k8s.io/kubectl v0.35.1 // indirect
 	k8s.io/utils v0.0.0-20251002143259-bc988d571ff4 // indirect

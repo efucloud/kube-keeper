@@ -31,7 +31,7 @@ func CordonNode() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.Ca
 		}
 		nodeName = strings.TrimSpace(nodeName)
 
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			config2.Logger.Error("missing cluster code in context")
 			return mcp.NewToolResultError("missing cluster code in context"), nil

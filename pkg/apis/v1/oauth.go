@@ -86,7 +86,7 @@ func (r OAuthResource) loginByOIDC(req *restful.Request, resp *restful.Response)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 	errorData.Err = json.NewDecoder(req.Request.Body).Decode(&loginParam)
 	if errorData.IsNotNil() {
 		config2.Logger.Error(errorData.Err)
@@ -117,7 +117,7 @@ func (r OAuthResource) loginByPassword(req *restful.Request, resp *restful.Respo
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 	errorData.Err = json.NewDecoder(req.Request.Body).Decode(&loginParam)
 	if errorData.IsNotNil() {
 		errorData.MsgCode = config2.MsgCodeJsonDecodeFailed
@@ -164,8 +164,8 @@ func (r OAuthResource) userinfo(req *restful.Request, resp *restful.Response) {
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
-	userId := req.Attribute(config2.RequestUserId)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
+	userId := req.Attribute(string(config2.RequestUserId))
 	if userId == nil {
 		errorData.MsgCode = config2.MsgCodeUserInfoIsEmpty
 		errorData.Lang = lang

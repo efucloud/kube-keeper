@@ -15,8 +15,7 @@ type table interface {
 }
 
 func DatabaseMigrate() {
-	var migs []interface{}
-	migs = []interface{}{
+	migs := []interface{}{
 		&daos2.BuiltinShellCommand{},
 		&daos2.ClusterAccount{},
 		&daos2.ClusterAccountPermission{},
@@ -69,29 +68,10 @@ func DatabaseMigrate() {
 	}
 }
 
-func hasColumn(ctx context.Context, tableName, column string) bool {
-	var count int64
-	_ = config.DBConnect.WithContext(ctx).Raw(
-		"SELECT count(*) FROM INFORMATION_SCHEMA.columns WHERE table_schema = ? AND table_name = ? AND column_name = ?;",
-		config.DBConnect.Migrator().CurrentDatabase(), tableName, column,
-	).Row().Scan(&count)
-	return count > 0
-}
 func mysqlHasIndex(ctx context.Context, tableName, index string) bool {
 	var count int64
 	err := config.DBConnect.WithContext(ctx).Raw(
 		"SELECT count(*) FROM INFORMATION_SCHEMA.STATISTICS WHERE table_schema = ? AND table_name = ? AND INDEX_NAME = ?;",
-		config.DBConnect.Migrator().CurrentDatabase(), tableName, index,
-	).Row().Scan(&count)
-	if err != nil {
-		config.Logger.Fatal(err)
-	}
-	return count > 0
-}
-func postgresHasIndex(ctx context.Context, tableName, index string) bool {
-	var count int64
-	err := config.DBConnect.WithContext(ctx).Raw(
-		"SELECT EXISTS ( SELECT 1 FROM pg_indexes WHERE tablename = ? AND indexname = ?);",
 		config.DBConnect.Migrator().CurrentDatabase(), tableName, index,
 	).Row().Scan(&count)
 	if err != nil {

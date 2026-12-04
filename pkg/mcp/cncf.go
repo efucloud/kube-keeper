@@ -56,8 +56,8 @@ var CncfProjectDescriptions = map[string]string{
 }
 
 func GetCncfInformation(name string) string {
-	name = strings.Replace(name, "_", "-", -1)
-	name = strings.Replace(name, ".", "-", -1)
+	name = strings.ReplaceAll(name, "_", "-")
+	name = strings.ReplaceAll(name, ".", "-")
 	name = strings.TrimSpace(name)
 	if val, ok := CncfProjectDescriptions[name]; ok {
 		return val

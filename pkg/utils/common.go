@@ -37,7 +37,7 @@ func UintArrayEqual(arr1, arr2 []uint) bool {
 	if len(arr1Map) != len(arr2Map) {
 		return false
 	}
-	for k, _ := range arr1Map {
+	for k := range arr1Map {
 		if _, exist := arr2Map[k]; !exist {
 			return false
 		}

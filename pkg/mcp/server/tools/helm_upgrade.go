@@ -45,7 +45,7 @@ func HelmUpgrade() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.C
 
 		// 获取上下文
 
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			config2.Logger.Error("missing cluster code in context")
 			return mcp.NewToolResultError("missing cluster code in context"), nil
@@ -92,7 +92,7 @@ func HelmUpgrade() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.C
 		var chartRequested *chart.Chart
 		if chartRef != "" {
 			settings := cli.New()
-			cp, err := client.ChartPathOptions.LocateChart(chartRef, settings)
+			cp, err := client.LocateChart(chartRef, settings)
 			if err != nil {
 				return mcp.NewToolResultError(fmt.Sprintf("failed to locate chart: %v", err)), nil
 			}

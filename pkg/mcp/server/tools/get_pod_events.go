@@ -29,7 +29,7 @@ func GetPodEvents() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 
-		clusterCode, ok := ctx.Value(config.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config.ContextRequestClusterCode).(string)
 		if !ok {
 			return mcp.NewToolResultError("missing cluster code in context"), nil
 		}

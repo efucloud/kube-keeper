@@ -31,7 +31,7 @@ func GetRequestInfo(req *restful.Request) (requestInfo structs.RequestInfo) {
 		requestInfo.Email = account.Email
 		requestInfo.AccountId = account.ID
 	} else {
-		accId := req.Attribute(config.RequestUserId)
+		accId := req.Attribute(string(config.RequestUserId))
 		if accId != nil {
 			requestInfo.AccountId = accId.(string)
 		}

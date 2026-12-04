@@ -150,7 +150,7 @@ func (r ClusterAccountResource) authorizeClusterByTemplate(req *restful.Request,
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -166,7 +166,7 @@ func (r ClusterAccountResource) authorizeClusterByTemplate(req *restful.Request,
 		return
 	}
 	svc := k8scluster2.PermissionService{}
-	errorData = svc.AddAuthorizeClusterByTemplate(ctx, req.Attribute(config2.RequestUserId).(string), requestInfo, model)
+	errorData = svc.AddAuthorizeClusterByTemplate(ctx, req.Attribute(string(config2.RequestUserId)).(string), requestInfo, model)
 	if errorData.IsNotNil() {
 		errorData.Lang = lang
 		common.ResponseErrorMessage(ctx, req, resp, config2.Bundle, errorData)
@@ -181,7 +181,7 @@ func (r ClusterAccountResource) authorizeNamespaceByTemplate(req *restful.Reques
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -197,7 +197,7 @@ func (r ClusterAccountResource) authorizeNamespaceByTemplate(req *restful.Reques
 		return
 	}
 	svc := k8scluster2.PermissionService{}
-	errorData = svc.AddAuthorizeClusterNamespaceByTemplate(ctx, req.Attribute(config2.RequestUserId).(string), requestInfo, model)
+	errorData = svc.AddAuthorizeClusterNamespaceByTemplate(ctx, req.Attribute(string(config2.RequestUserId)).(string), requestInfo, model)
 	if errorData.IsNotNil() {
 		errorData.Lang = lang
 		common.ResponseErrorMessage(ctx, req, resp, config2.Bundle, errorData)
@@ -211,7 +211,7 @@ func (r ClusterAccountResource) get(req *restful.Request, resp *restful.Response
 		result    dtos2.ClusterAccountDetail
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -241,7 +241,7 @@ func (r ClusterAccountResource) delete(req *restful.Request, resp *restful.Respo
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -263,8 +263,6 @@ func (r ClusterAccountResource) delete(req *restful.Request, resp *restful.Respo
 		errorData.Lang = lang
 		common.ResponseErrorMessage(ctx, req, resp, config2.Bundle, errorData)
 		return
-	} else {
-
 	}
 	common.ResponseSuccess(resp, "删除成功")
 }
@@ -275,7 +273,7 @@ func (r ClusterAccountResource) list(req *restful.Request, resp *restful.Respons
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

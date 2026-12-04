@@ -38,9 +38,11 @@ func GenerateSshED25519() (string, string, error) {
 	// 4. 格式化为标准 OpenSSH 公钥字符串（如：ssh-ed25519 AAAAC3... user@host）
 	publicKeyBytes := ssh.MarshalAuthorizedKey(sshPublicKey)
 	// 5. 输出结果
-	pem.Encode(os.Stdout, privateKeyPEM)
+	if err := pem.Encode(os.Stdout, privateKeyPEM); err != nil {
+		return "", "", err
+	}
 
-	return string(publicKeyBytes), string(privateKey.Seed()), err
+	return string(publicKeyBytes), string(privateKey.Seed()), nil
 }
 func GenerateEd25519() (string, string, error) {
 	var publicKey []byte

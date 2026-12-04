@@ -151,7 +151,7 @@ func (m ArrayString) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (ArrayString) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -190,7 +190,7 @@ func (u ArrayUint) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (ArrayUint) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -517,7 +517,7 @@ func (m ClusterExtendConfig) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (ClusterExtendConfig) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -634,7 +634,7 @@ func (m I18NInfo) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (I18NInfo) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":

@@ -141,7 +141,7 @@ func NewTypeScriptify() *TypeScriptify {
 func deepFields(typeOf reflect.Type) []reflect.StructField {
 	fields := make([]reflect.StructField, 0)
 
-	if typeOf.Kind() == reflect.Ptr {
+	if typeOf.Kind() == reflect.Pointer {
 		typeOf = typeOf.Elem()
 	}
 
@@ -156,7 +156,7 @@ func deepFields(typeOf reflect.Type) []reflect.StructField {
 		if f.Anonymous && kind == reflect.Struct {
 			//fmt.Println(v.Interface())
 			fields = append(fields, deepFields(f.Type)...)
-		} else if f.Anonymous && kind == reflect.Ptr && f.Type.Elem().Kind() == reflect.Struct {
+		} else if f.Anonymous && kind == reflect.Pointer && f.Type.Elem().Kind() == reflect.Struct {
 			//fmt.Println(v.Interface())
 			fields = append(fields, deepFields(f.Type.Elem())...)
 		} else {
@@ -258,7 +258,7 @@ func (t *typeScriptClassBuilder) AddMapField(fieldName string, field reflect.Str
 	if valueType.Kind() == reflect.Array || valueType.Kind() == reflect.Slice {
 		valueTypeName = valueType.Elem().Name() + "[]"
 	}
-	if valueType.Kind() == reflect.Ptr {
+	if valueType.Kind() == reflect.Pointer {
 		valueTypeName = valueType.Elem().Name()
 	}
 	strippedFieldName := strings.ReplaceAll(fieldName, "?", "")
@@ -373,7 +373,7 @@ func loadCustomCode(fileName string) (map[string]string, error) {
 		}
 		return result, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	bytes, err := io.ReadAll(f)
 	if err != nil {
@@ -386,7 +386,7 @@ func loadCustomCode(fileName string) (map[string]string, error) {
 	for _, line := range lines {
 		trimmedLine := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmedLine, "//[") && strings.HasSuffix(trimmedLine, ":]") {
-			currentName = strings.Replace(strings.Replace(trimmedLine, "//[", "", -1), ":]", "", -1)
+			currentName = strings.ReplaceAll(strings.ReplaceAll(trimmedLine, "//[", ""), ":]", "")
 			currentValue = ""
 		} else if trimmedLine == "//[end]" {
 			result[currentName] = strings.TrimRight(currentValue, " \t\r\n")
@@ -409,7 +409,7 @@ func (t TypeScriptify) backup(fileName string) error {
 		// No neet to backup, just return:
 		return nil
 	}
-	defer fileIn.Close()
+	defer func() { _ = fileIn.Close() }()
 
 	bytes, err := io.ReadAll(fileIn)
 	if err != nil {
@@ -441,7 +441,7 @@ func (t *TypeScriptify) ConvertToFile(fileName string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	converted, err := t.Convert(customCode)
 	if err != nil {
@@ -592,7 +592,7 @@ func (t *TypeScriptify) convertType(depth int, typeOf reflect.Type, customCode m
 
 	fields := deepFields(typeOf)
 	for _, field := range fields {
-		isPtr := field.Type.Kind() == reflect.Ptr
+		isPtr := field.Type.Kind() == reflect.Pointer
 		if isPtr {
 			field.Type = field.Type.Elem()
 		}
@@ -632,7 +632,7 @@ func (t *TypeScriptify) convertType(depth int, typeOf reflect.Type, customCode m
 			switch field.Type.Key().Kind() {
 			case reflect.Struct:
 				keyTypeToConvert = field.Type.Key()
-			case reflect.Ptr:
+			case reflect.Pointer:
 				keyTypeToConvert = field.Type.Key().Elem()
 			}
 			if keyTypeToConvert != nil {
@@ -649,7 +649,7 @@ func (t *TypeScriptify) convertType(depth int, typeOf reflect.Type, customCode m
 			switch field.Type.Elem().Kind() {
 			case reflect.Struct:
 				valueTypeToConvert = field.Type.Elem()
-			case reflect.Ptr:
+			case reflect.Pointer:
 				valueTypeToConvert = field.Type.Elem().Elem()
 			}
 			if valueTypeToConvert != nil {
@@ -664,7 +664,7 @@ func (t *TypeScriptify) convertType(depth int, typeOf reflect.Type, customCode m
 
 			builder.AddMapField(jsonFieldName, field)
 		} else if field.Type.Kind() == reflect.Slice || field.Type.Kind() == reflect.Array { // Slice:
-			if field.Type.Elem().Kind() == reflect.Ptr { //extract ptr type
+			if field.Type.Elem().Kind() == reflect.Pointer { //extract ptr type
 				field.Type = field.Type.Elem()
 			}
 
@@ -794,7 +794,7 @@ func (t *typeScriptClassBuilder) AddSimpleField(fieldName string, field reflect.
 			t.addInitializerFieldLine(strippedFieldName, fmt.Sprintf("source[\"%s\"]", strippedFieldName))
 		} else {
 			val := fmt.Sprintf(`source["%s"]`, strippedFieldName)
-			expression := strings.Replace(opts.TSTransform, "__VALUE__", val, -1)
+			expression := strings.ReplaceAll(opts.TSTransform, "__VALUE__", val)
 			t.addInitializerFieldLine(strippedFieldName, expression)
 		}
 		return nil

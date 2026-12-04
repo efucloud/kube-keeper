@@ -100,7 +100,7 @@ func (m KubernetesVersion) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (KubernetesVersion) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -154,7 +154,7 @@ func GetClusterVersion(apiserver string, clientKey, clientSecret, ca string) (ve
 		return KubernetesVersion{}, err
 
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	err = json.NewDecoder(response.Body).Decode(&version)
 
 	return
@@ -182,7 +182,7 @@ func (m TemplateClusterRoleRule) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (TemplateClusterRoleRule) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -230,7 +230,7 @@ func (m GpuResourceParamDefinitions) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (GpuResourceParamDefinitions) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -278,7 +278,7 @@ func (m GroupVersionResources) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (GroupVersionResources) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -332,7 +332,7 @@ func (m ApplicationKubernetesResources) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (ApplicationKubernetesResources) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -370,7 +370,7 @@ func (m ApplicationRenderParams) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (ApplicationRenderParams) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":
@@ -418,7 +418,7 @@ func (m ResourceIndex) GormDataType() string {
 
 // GormDBDataType gorm db data type
 func (ResourceIndex) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":

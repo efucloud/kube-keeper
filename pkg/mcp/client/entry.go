@@ -35,7 +35,7 @@ func (c *MCPClient) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	var rpcResp struct {
 		Result struct {
@@ -58,7 +58,7 @@ func (c *MCPClient) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 func (c *MCPClient) CallTool(ctx context.Context, name string, args json.RawMessage) (*mcp.CallToolResult, error) {
 	// 1. 从 Context 中提取集群编码
 	clusterCode := ""
-	if val := ctx.Value(config.RequestClusterCode); val != nil {
+	if val := ctx.Value(config.ContextRequestClusterCode); val != nil {
 		if code, ok := val.(string); ok {
 			clusterCode = code
 		}
@@ -88,7 +88,7 @@ func (c *MCPClient) CallTool(ctx context.Context, name string, args json.RawMess
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	var rpcResp struct {
 		Result *mcp.CallToolResult `json:"result"`

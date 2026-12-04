@@ -30,7 +30,7 @@ func UpdateClusterResource() (mcp.Tool, func(context.Context, mcp.CallToolReques
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		// 1. 从 context 获取集群信息
 
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			return mcp.NewToolResultError("missing cluster in context"), nil
 		}

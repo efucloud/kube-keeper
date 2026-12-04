@@ -53,7 +53,7 @@ func ListPodFiles() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.
 
 		// 获取上下文中的集群信息
 
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			config2.Logger.Error("missing cluster code in context")
 			return mcp.NewToolResultError("missing cluster code in context"), nil

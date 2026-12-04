@@ -7,7 +7,7 @@ import (
 
 func Log(req *restful.Request, resp *restful.Response, chain *restful.FilterChain) {
 	chain.ProcessFilter(req, resp)
-	operator := req.Attribute(config2.RequestUserId)
+	operator := req.Attribute(string(config2.RequestUserId))
 	if operator == nil {
 		operator = "unknown"
 	}

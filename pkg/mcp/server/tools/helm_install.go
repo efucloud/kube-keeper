@@ -47,7 +47,7 @@ func HelmInstall() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.C
 		createNS := request.GetBool("create_namespace", false)
 
 		// 获取上下文
-		clusterCode, ok := ctx.Value(config2.RequestClusterCode).(string)
+		clusterCode, ok := ctx.Value(config2.ContextRequestClusterCode).(string)
 		if !ok {
 			config2.Logger.Error("missing cluster code in context")
 			return mcp.NewToolResultError("missing cluster code in context"), nil
@@ -106,7 +106,7 @@ func HelmInstall() (mcp.Tool, func(context.Context, mcp.CallToolRequest) (*mcp.C
 		}
 		settings := cli.New()
 		// 加载 Chart（支持 OCI 和 repo）
-		cp, err := client.ChartPathOptions.LocateChart(chartRef, settings)
+		cp, err := client.LocateChart(chartRef, settings)
 		if err != nil {
 			return mcp.NewToolResultError(fmt.Sprintf("failed to locate chart: %v", err)), nil
 		}

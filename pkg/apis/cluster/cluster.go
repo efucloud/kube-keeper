@@ -144,7 +144,7 @@ func (r ClusterResource) getClusterIngressClass(req *restful.Request, resp *rest
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -157,7 +157,7 @@ func (r ClusterResource) clusterConnectCheck(req *restful.Request, resp *restful
 		result      dtos2.KubernetesVersion
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -173,7 +173,7 @@ func (r ClusterResource) clusterMetricsQueryRange(req *restful.Request, resp *re
 		result      promodel.Matrix
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -200,7 +200,7 @@ func (r ClusterResource) clusterMetricsQuery(req *restful.Request, resp *restful
 		result      promodel.Vector
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -227,7 +227,7 @@ func (r ClusterResource) csgCheck(req *restful.Request, resp *restful.Response) 
 		results     []dtos2.ClusterServerGroupCheck
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -254,7 +254,7 @@ func (r ClusterResource) csgCheck(req *restful.Request, resp *restful.Response) 
 			}
 		}
 	}
-	for i, _ := range results {
+	for i := range results {
 		sp := strings.Split(strings.TrimSpace(results[i].ApiVersion), "/")
 		if len(sp) == 2 {
 			results[i].Group, results[i].Version = sp[0], sp[1]
@@ -280,7 +280,7 @@ func (r ClusterResource) resourceDashboard(req *restful.Request, resp *restful.R
 		dashboard   dtos2.ClusterDashboard
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -300,7 +300,7 @@ func (r ClusterResource) info(req *restful.Request, resp *restful.Response) {
 		cluster     dtos2.ClusterDetail
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

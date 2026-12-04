@@ -33,13 +33,13 @@ func ClientInfo(req *restful.Request, resp *restful.Response, chain *restful.Fil
 	if remoteAddr == "::1" {
 		remoteAddr = "127.0.0.1"
 	}
-	req.SetAttribute(config2.RequestRemote, remoteAddr)
+	req.SetAttribute(string(config2.RequestRemote), remoteAddr)
 	ctx = context.WithValue(ctx, config2.RequestRemote, remoteAddr)
 	if data := req.Request.Header.Get(config2.RequestUserAgentHeader); len(data) > 0 {
 		if userAgent, err := dtos.DecryptClientInformation(data); err == nil {
 			userAgent.Remote = remoteAddr
 			ctx = context.WithValue(ctx, config2.RequestAgent, userAgent)
-			req.SetAttribute(config2.RequestAgent, userAgent)
+			req.SetAttribute(string(config2.RequestAgent), userAgent)
 		} else {
 			config2.Logger.Error(err)
 		}

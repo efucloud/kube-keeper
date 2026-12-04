@@ -71,7 +71,7 @@ func TestAIChatWebSocketStreamsEvents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial WebSocket: %v", err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	if err := conn.WriteJSON(dtos.ChatHTTPPayload{
 		Message:   "list pods",

@@ -104,7 +104,7 @@ func (r ClusterNamespaceAccountRoleResource) create(req *restful.Request, resp *
 		result      dtos2.ClusterNamespaceAccountRoleDetail
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -134,7 +134,7 @@ func (r ClusterNamespaceAccountRoleResource) get(req *restful.Request, resp *res
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -165,7 +165,7 @@ func (r ClusterNamespaceAccountRoleResource) delete(req *restful.Request, resp *
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -192,7 +192,7 @@ func (r ClusterNamespaceAccountRoleResource) list(req *restful.Request, resp *re
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

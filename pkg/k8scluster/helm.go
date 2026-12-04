@@ -126,9 +126,13 @@ func (svc *HelmService) GetHelmValues(ctx context.Context, model dtos2.HelmValue
 		config.Logger.Error(errorData.Err.Error())
 		return
 	}
-	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		_ = resp.Body.Close()
 		errorData.Err = errors.New("response status code is not 200")
+		return
+	}
+	if err := resp.Body.Close(); err != nil {
+		errorData.Err = err
 		return
 	}
 	// 确认存在后，发起 GET 下载
@@ -137,12 +141,13 @@ func (svc *HelmService) GetHelmValues(ctx context.Context, model dtos2.HelmValue
 		config.Logger.Error(errorData.Err.Error())
 		return
 	}
+	defer func() { _ = resp.Body.Close() }()
 	gzr, err := gzip.NewReader(io.LimitReader(resp.Body, MaxFileSize))
 	if err != nil {
 		errorData.Err = err
 		return
 	}
-	defer gzr.Close()
+	defer func() { _ = gzr.Close() }()
 
 	tr := tar.NewReader(gzr)
 	for {
@@ -286,7 +291,7 @@ func decodeRelease(data string) (*rspb.Release, error) {
 		if err != nil {
 			return nil, err
 		}
-		defer r.Close()
+		defer func() { _ = r.Close() }()
 		b2, err := io.ReadAll(r)
 		if err != nil {
 			return nil, err

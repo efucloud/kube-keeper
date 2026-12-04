@@ -46,7 +46,7 @@ func (m ApplicationOutputDefinitions) GormDataType() string {
 }
 
 func (ApplicationOutputDefinitions) GormDBDataType(db *gorm.DB, field *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":

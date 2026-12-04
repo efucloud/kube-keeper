@@ -144,8 +144,6 @@ func (svc *PermissionService) GetUserClusterNamespaces(ctx context.Context, clus
 				[]interface{}{clusterId})
 		}
 
-	} else {
-
 	}
 	return
 }
@@ -260,7 +258,6 @@ func (svc *PermissionService) CreateUserClusterCertificateSigningRequests(ctx co
 				}
 				if len(certRequest.Status.Certificate) > 0 {
 					certificate = base64.StdEncoding.EncodeToString(certRequest.Status.Certificate)
-					approved = true
 					break
 				} else if !approved {
 					certRequest.Status.Conditions = append(certRequest.Status.Conditions, certv1.CertificateSigningRequestCondition{
@@ -270,7 +267,10 @@ func (svc *PermissionService) CreateUserClusterCertificateSigningRequests(ctx co
 						Message:        "This CSR was approved",
 						LastUpdateTime: metav1.Now(),
 					})
-					certRequest, errorData.Err = clientSet.K8sClientSet.CertificatesV1().CertificateSigningRequests().UpdateApproval(ctx, certRequest.Name, certRequest, metav1.UpdateOptions{})
+					if _, errorData.Err = clientSet.K8sClientSet.CertificatesV1().CertificateSigningRequests().UpdateApproval(ctx, certRequest.Name, certRequest, metav1.UpdateOptions{}); errorData.IsNotNil() {
+						config2.Logger.Errorf("cluster: %s approve CertificateSigningRequest failed, err: %s", clusterCode, errorData.Err.Error())
+						return
+					}
 				}
 				time.Sleep(2 * time.Second)
 
@@ -401,9 +401,8 @@ func (svc *PermissionService) AddAuthorizeClusterByTemplate(ctx context.Context,
 		return
 	}
 	var (
-		clientSet *ClusterClientSet
-		template  dtos2.ClusterRoleTemplate
-		cluster   dtos2.ClusterDetail
+		template dtos2.ClusterRoleTemplate
+		cluster  dtos2.ClusterDetail
 	)
 	if len(model.TemplateId) > 0 {
 		template = inital.GetRoleTemplate(model.TemplateId, "ClusterRole")
@@ -412,7 +411,7 @@ func (svc *PermissionService) AddAuthorizeClusterByTemplate(ctx context.Context,
 			errorData.MsgCode = config2.MsgCodeRequestDataInvalid
 			return
 		}
-		cluster, clientSet, errorData = GetClusterAndUserClientSet(ctx, requestInfo)
+		cluster, _, errorData = GetClusterAndUserClientSet(ctx, requestInfo)
 		if errorData.IsNotNil() {
 			errorData.MsgCode = config2.MsgCodeRecordNotExist
 			config2.Logger.Errorf("cluster: %s operator: %s create cluster ClientSet failed, err: %s", requestInfo.ClusterId, creatorId, errorData.Err.Error())
@@ -426,7 +425,7 @@ func (svc *PermissionService) AddAuthorizeClusterByTemplate(ctx context.Context,
 		if clusterAcc.IsSupper {
 			continue
 		}
-		svc.addClusterAccount(ctx, creatorId, accountId, requestInfo, clientSet, cluster, template, model)
+		svc.addClusterAccount(ctx, creatorId, accountId, requestInfo, cluster, template, model)
 	}
 	return
 }
@@ -522,9 +521,10 @@ func (svc *PermissionService) addClusterNamespaceAccount(ctx context.Context, cr
 	}
 	return
 }
-func (svc *PermissionService) addClusterAccount(ctx context.Context, creatorId, accountId string, requestInfo structs.RequestInfo, clientSet *ClusterClientSet, cluster dtos2.ClusterDetail, template dtos2.ClusterRoleTemplate, model dtos2.ClusterAuthorizeByTemplate) (clusterAcc dtos2.ClusterAccountDetail, errorData common.ErrorData) {
+func (svc *PermissionService) addClusterAccount(ctx context.Context, creatorId, accountId string, requestInfo structs.RequestInfo, cluster dtos2.ClusterDetail, template dtos2.ClusterRoleTemplate, model dtos2.ClusterAuthorizeByTemplate) (clusterAcc dtos2.ClusterAccountDetail, errorData common.ErrorData) {
 	var (
 		account     dtos2.AccountDetail
+		clientSet   *ClusterClientSet
 		csrExist    bool
 		bindingName string
 		private     []byte

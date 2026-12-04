@@ -1,4 +1,4 @@
-FROM registry.cn-shenzhen.aliyuncs.com/efucloud-public/tektoncd-golang:1.26.4 AS builder
+FROM registry.cn-shenzhen.aliyuncs.com/efucloud-public/tektoncd-golang:1.27.2 AS builder
 
 ARG TARGETOS=linux
 ARG TARGETARCH=amd64

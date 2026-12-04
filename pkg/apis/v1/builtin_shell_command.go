@@ -109,7 +109,7 @@ func (r BuiltinShellCommandResource) get(req *restful.Request, resp *restful.Res
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -137,7 +137,7 @@ func (r BuiltinShellCommandResource) delete(req *restful.Request, resp *restful.
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -160,7 +160,7 @@ func (r BuiltinShellCommandResource) create(req *restful.Request, resp *restful.
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -199,7 +199,7 @@ func (r BuiltinShellCommandResource) update(req *restful.Request, resp *restful.
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -239,7 +239,7 @@ func (r BuiltinShellCommandResource) list(req *restful.Request, resp *restful.Re
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

@@ -11,7 +11,7 @@ import (
 
 func TemplateRender(name, content string, params interface{}) (result string, errorData common.ErrorData) {
 	var tmpl *template.Template
-	tmpl, errorData.Err = template.New(fmt.Sprintf(name)).Delims("_{{_", "_}}_").Parse(content)
+	tmpl, errorData.Err = template.New(name).Delims("_{{_", "_}}_").Parse(content)
 	if errorData.IsNotNil() {
 		config.Logger.Error(errorData.Err.Error())
 		return

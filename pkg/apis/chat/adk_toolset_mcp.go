@@ -62,7 +62,7 @@ func (t *mcpADKToolset) convertTool(item mcp.Tool) (adktool.Tool, error) {
 		Description:         description,
 		InputSchema:         inputSchema,
 		RequireConfirmation: false,
-	}, func(toolCtx adktool.Context, args map[string]any) (map[string]any, error) {
+	}, func(toolCtx agent.ToolContext, args map[string]any) (map[string]any, error) {
 		body, err := json.Marshal(args)
 		if err != nil {
 			return nil, fmt.Errorf("marshal args for tool %s: %w", item.Name, err)
@@ -135,7 +135,7 @@ func callMCPToolStructured(ctx context.Context, req ChatRequest, mcpClient *clie
 	if mcpClient == nil {
 		return nil, fmt.Errorf("mcp client is nil")
 	}
-	ctxWithCluster := context.WithValue(ctx, config.RequestClusterCode, req.Context.Cluster)
+	ctxWithCluster := context.WithValue(ctx, config.ContextRequestClusterCode, req.Context.Cluster)
 	result, err := mcpClient.CallTool(ctxWithCluster, toolName, args)
 	if err != nil {
 		return nil, err
@@ -182,18 +182,4 @@ func safeString(v interface{}) string {
 		return strings.TrimSpace(s)
 	}
 	return ""
-}
-
-func reqResourceKind(req ChatRequest) string {
-	if req.Resource == nil {
-		return ""
-	}
-	return req.Resource.Kind
-}
-
-func reqResourceName(req ChatRequest) string {
-	if req.Resource == nil {
-		return ""
-	}
-	return req.Resource.Name
 }

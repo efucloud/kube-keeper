@@ -85,7 +85,7 @@ func (r MarketApplicationResource) AddWebService(ws *restful.WebService) {
 
 func marketContext(req *restful.Request) (context.Context, string) {
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if value := req.Attribute(config.RequestContext); value != nil {
 		ctx = value.(context.Context)
 	}
@@ -105,7 +105,7 @@ func respondMarketError(ctx context.Context, lang string, req *restful.Request, 
 }
 
 func marketRequestIsAdmin(ctx context.Context, req *restful.Request) bool {
-	value := req.Attribute(config.RequestUserId)
+	value := req.Attribute(string(config.RequestUserId))
 	if value == nil {
 		return false
 	}

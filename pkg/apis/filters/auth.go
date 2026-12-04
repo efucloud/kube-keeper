@@ -54,7 +54,7 @@ func GetAccountIdFromToken(req *restful.Request) (accountId string) {
 		if accountId == "" {
 			accountId = claims.Subject
 		}
-		req.SetAttribute(config.RequestUserId, accountId)
+		req.SetAttribute(string(config.RequestUserId), accountId)
 	}
 
 	return
@@ -88,7 +88,7 @@ func Auth(req *restful.Request, resp *restful.Response, chain *restful.FilterCha
 		return
 	}
 	req.SetAttribute(config.RequestContext, context.WithValue(ctx, config.RequestUserId, user.ID))
-	req.SetAttribute(config.RequestUserId, user.ID)
+	req.SetAttribute(string(config.RequestUserId), user.ID)
 	chain.ProcessFilter(req, resp)
 }
 
@@ -98,7 +98,7 @@ func Permission(roles []string) func(req *restful.Request, resp *restful.Respons
 		ctx := context.Background()
 		var errorData common.ErrorData
 
-		userId := req.Attribute(config.RequestUserId)
+		userId := req.Attribute(string(config.RequestUserId))
 		if userId == nil {
 			errorData.Lang = lang
 			errorData.ResponseCode = http.StatusForbidden

@@ -34,7 +34,7 @@ var mysqlErrorsEn = map[uint16]string{
 func ParserDatabaseError(ctx context.Context, err common.ErrorData) common.ErrorData {
 	var e *mysql.MySQLError
 	if errors.As(err.Err, &e) {
-		switch ctx.Value(config.RequestLanguage) {
+		switch ctx.Value(config.ContextRequestLanguage) {
 		case common.I18nEN:
 			err.MsgCode, _ = mysqlErrorsEn[e.Number]
 		default:

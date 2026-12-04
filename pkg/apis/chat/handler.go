@@ -77,7 +77,7 @@ func (cp *AiChatResource) aiChatWebSocket(req *restful.Request, resp *restful.Re
 		config2.Logger.Errorf("upgrade AI chat WebSocket failed: %v", err)
 		return
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	conn.SetReadLimit(chatWebSocketReadLimit)
 	if err := conn.SetReadDeadline(time.Now().Add(chatWebSocketReadWait)); err != nil {
@@ -103,7 +103,7 @@ func (cp *AiChatResource) aiChatWebSocket(req *restful.Request, resp *restful.Re
 	go watchChatWebSocketClose(cancel, conn)
 
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx = context.WithValue(ctx, config2.RequestLanguage, lang)
+	ctx = context.WithValue(ctx, config2.ContextRequestLanguage, lang)
 	domainReq := buildDomainRequest(req, &payload)
 	domainReq.Context.Language = normalizeChatLanguage(lang)
 	if config2.ApplicationConfig.ChatConfig.UseTool {

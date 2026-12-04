@@ -110,6 +110,10 @@ func (svc *ClusterService) ServerGroupsAndResources(ctx context.Context, request
 	} else {
 		cluster, errorData = clusterSvc.GetClusterByID(ctx, requestInfo.ClusterId)
 	}
+	if errorData.IsNotNil() {
+		config.Logger.Error(errorData.Err)
+		return
+	}
 
 	clientSet, errorData = NewAdminClientSetForConfigByCluster(cluster)
 	if errorData.IsNotNil() {
@@ -197,8 +201,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Nodes = int64(len(node.Items))
-	if node.ListMeta.RemainingItemCount != nil {
-		m = *node.ListMeta.RemainingItemCount
+	if node.RemainingItemCount != nil {
+		m = *node.RemainingItemCount
 		dashboard.Nodes += m
 	}
 	ns, err := clientSet.K8sClientSet.CoreV1().Namespaces().List(ctx, option)
@@ -206,8 +210,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Namespaces = int64(len(ns.Items))
-	if ns.ListMeta.RemainingItemCount != nil {
-		m = *ns.ListMeta.RemainingItemCount
+	if ns.RemainingItemCount != nil {
+		m = *ns.RemainingItemCount
 		dashboard.Namespaces += m
 	}
 	pod, err := clientSet.K8sClientSet.CoreV1().Pods(corev1.NamespaceAll).List(ctx, option)
@@ -215,8 +219,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Pods = int64(len(pod.Items))
-	if pod.ListMeta.RemainingItemCount != nil {
-		m = *pod.ListMeta.RemainingItemCount
+	if pod.RemainingItemCount != nil {
+		m = *pod.RemainingItemCount
 		dashboard.Pods += m
 	}
 	deploy, err := clientSet.K8sClientSet.AppsV1().Deployments(corev1.NamespaceAll).List(ctx, option)
@@ -224,8 +228,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Deployments = int64(len(deploy.Items))
-	if deploy.ListMeta.RemainingItemCount != nil {
-		m = *deploy.ListMeta.RemainingItemCount
+	if deploy.RemainingItemCount != nil {
+		m = *deploy.RemainingItemCount
 		dashboard.Deployments += m
 	}
 	st, err := clientSet.K8sClientSet.AppsV1().StatefulSets(corev1.NamespaceAll).List(ctx, option)
@@ -233,8 +237,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.StatefulSets = int64(len(st.Items))
-	if st.ListMeta.RemainingItemCount != nil {
-		m = *st.ListMeta.RemainingItemCount
+	if st.RemainingItemCount != nil {
+		m = *st.RemainingItemCount
 		dashboard.StatefulSets += m
 	}
 	ds, err := clientSet.K8sClientSet.AppsV1().DaemonSets(corev1.NamespaceAll).List(ctx, option)
@@ -242,8 +246,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.DaemonSets = int64(len(ds.Items))
-	if ds.ListMeta.RemainingItemCount != nil {
-		m = *ds.ListMeta.RemainingItemCount
+	if ds.RemainingItemCount != nil {
+		m = *ds.RemainingItemCount
 		dashboard.DaemonSets += m
 	}
 	job, err := clientSet.K8sClientSet.BatchV1().Jobs(corev1.NamespaceAll).List(ctx, option)
@@ -251,8 +255,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Job = int64(len(job.Items))
-	if job.ListMeta.RemainingItemCount != nil {
-		m = *job.ListMeta.RemainingItemCount
+	if job.RemainingItemCount != nil {
+		m = *job.RemainingItemCount
 		dashboard.Job += m
 	}
 	cronjob, err := clientSet.K8sClientSet.BatchV1().CronJobs(corev1.NamespaceAll).List(ctx, option)
@@ -260,8 +264,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.CronJob = int64(len(cronjob.Items))
-	if cronjob.ListMeta.RemainingItemCount != nil {
-		m = *cronjob.ListMeta.RemainingItemCount
+	if cronjob.RemainingItemCount != nil {
+		m = *cronjob.RemainingItemCount
 		dashboard.CronJob += m
 	}
 	configmap, err := clientSet.K8sClientSet.CoreV1().ConfigMaps(corev1.NamespaceAll).List(ctx, option)
@@ -269,8 +273,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.ConfigMap = int64(len(configmap.Items))
-	if configmap.ListMeta.RemainingItemCount != nil {
-		m = *configmap.ListMeta.RemainingItemCount
+	if configmap.RemainingItemCount != nil {
+		m = *configmap.RemainingItemCount
 		dashboard.ConfigMap += m
 	}
 	secret, err := clientSet.K8sClientSet.CoreV1().Secrets(corev1.NamespaceAll).List(ctx, option)
@@ -278,8 +282,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Secret = int64(len(secret.Items))
-	if secret.ListMeta.RemainingItemCount != nil {
-		m = *secret.ListMeta.RemainingItemCount
+	if secret.RemainingItemCount != nil {
+		m = *secret.RemainingItemCount
 		dashboard.Secret += m
 	}
 	service, err := clientSet.K8sClientSet.CoreV1().Services(corev1.NamespaceAll).List(ctx, option)
@@ -287,8 +291,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Service = int64(len(service.Items))
-	if service.ListMeta.RemainingItemCount != nil {
-		m = *service.ListMeta.RemainingItemCount
+	if service.RemainingItemCount != nil {
+		m = *service.RemainingItemCount
 		dashboard.Service += m
 	}
 	ingress, err := clientSet.K8sClientSet.NetworkingV1().Ingresses(corev1.NamespaceAll).List(ctx, option)
@@ -296,8 +300,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.Ingress = int64(len(ingress.Items))
-	if ingress.ListMeta.RemainingItemCount != nil {
-		m = *ingress.ListMeta.RemainingItemCount
+	if ingress.RemainingItemCount != nil {
+		m = *ingress.RemainingItemCount
 		dashboard.Ingress += m
 	}
 	option.FieldSelector = "type=helm.sh/release.v1"
@@ -306,8 +310,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.HelmInstance = int64(len(helm.Items))
-	if helm.ListMeta.RemainingItemCount != nil {
-		m = *helm.ListMeta.RemainingItemCount
+	if helm.RemainingItemCount != nil {
+		m = *helm.RemainingItemCount
 		dashboard.HelmInstance += m
 	}
 	option.FieldSelector = ""
@@ -316,8 +320,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.PVC = int64(len(pvc.Items))
-	if pvc.ListMeta.RemainingItemCount != nil {
-		m = *pvc.ListMeta.RemainingItemCount
+	if pvc.RemainingItemCount != nil {
+		m = *pvc.RemainingItemCount
 		dashboard.PVC += m
 	}
 	pv, err := clientSet.K8sClientSet.CoreV1().PersistentVolumes().List(ctx, option)
@@ -325,8 +329,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.PV = int64(len(pv.Items))
-	if pv.ListMeta.RemainingItemCount != nil {
-		m = *pv.ListMeta.RemainingItemCount
+	if pv.RemainingItemCount != nil {
+		m = *pv.RemainingItemCount
 		dashboard.PV += m
 	}
 	storage, err := clientSet.K8sClientSet.StorageV1().StorageClasses().List(ctx, option)
@@ -334,8 +338,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.StorageClass = int64(len(storage.Items))
-	if storage.ListMeta.RemainingItemCount != nil {
-		m = *storage.ListMeta.RemainingItemCount
+	if storage.RemainingItemCount != nil {
+		m = *storage.RemainingItemCount
 		dashboard.StorageClass += m
 	}
 	crd, err := clientSet.K8sExClient.ApiextensionsV1().CustomResourceDefinitions().List(ctx, option)
@@ -343,8 +347,8 @@ func (svc *ClusterService) Dashboard(ctx context.Context, requestInfo structs.Re
 		config.Logger.Error(err)
 	}
 	dashboard.StorageClass = int64(len(crd.Items))
-	if crd.ListMeta.RemainingItemCount != nil {
-		m = *crd.ListMeta.RemainingItemCount
+	if crd.RemainingItemCount != nil {
+		m = *crd.RemainingItemCount
 		dashboard.Crd += m
 	}
 	return
@@ -371,7 +375,7 @@ func (svc *ClusterService) ClusterInfo(ctx context.Context, requestInfo structs.
 	}
 	if time.Now().Minute()/10 == 1 {
 		var err error
-		ver, err = clientSet.K8sClientSet.DiscoveryClient.ServerVersion()
+		ver, err = clientSet.K8sClientSet.ServerVersion()
 		if err != nil {
 			config.Logger.Errorf("get cluster info failed, err: %s", err.Error())
 		} else {
@@ -402,6 +406,10 @@ func (svc *ClusterService) SubjectAccessReviews(ctx context.Context, requestInfo
 	)
 	clusterSvc := database2.ClusterService{}
 	cluster, errorData = clusterSvc.GetClusterByID(ctx, requestInfo.ClusterId)
+	if errorData.IsNotNil() {
+		config.Logger.Error(errorData.Err)
+		return &model, errorData
+	}
 	clientSet, errorData = NewAdminClientSetForConfigByCluster(cluster)
 	if errorData.IsNotNil() {
 		config.Logger.Error(errorData.Err)

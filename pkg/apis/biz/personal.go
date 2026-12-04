@@ -81,7 +81,7 @@ func (r PersonalResource) workspaceNamespaces(req *restful.Request, resp *restfu
 		results dtos2.ClusterNamespaceDetailList
 	)
 	lang := common.GetLanguageFromReq(req, config.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -112,8 +112,7 @@ func (r PersonalResource) canAccessClusterNamespaces(req *restful.Request, resp 
 	current, pageSize, order := common.GetRequestPaginationInformation(req)
 	requestInfo := k8scluster2.GetRequestInfo(req)
 	result = perSvc.GetUserClusterNamespaces(ctx, requestInfo.ClusterId,
-		req.Attribute(config.RequestUserId).(string), req.QueryParameter("search"), current, pageSize, order)
-	ctx = context.WithValue(ctx, config.RequestLanguage, lang)
+		req.Attribute(string(config.RequestUserId)).(string), req.QueryParameter("search"), current, pageSize, order)
 	common.ResponseSuccess(resp, result)
 }
 
@@ -134,8 +133,7 @@ func (r PersonalResource) canAccessClusters(req *restful.Request, resp *restful.
 	current, pageSize, order := common.GetRequestPaginationInformation(req)
 	queryParam := &common.QueryParam{}
 
-	common.QueryEqual("account_id", req.Attribute(config.RequestUserId).(string), queryParam)
-	result = perSvc.GetUserClusters(ctx, req.Attribute(config.RequestUserId).(string), req.QueryParameter("search"), current, pageSize, order, queryParam.WhereQuery, queryParam.WhereArgs)
-	ctx = context.WithValue(ctx, config.RequestLanguage, lang)
+	common.QueryEqual("account_id", req.Attribute(string(config.RequestUserId)).(string), queryParam)
+	result = perSvc.GetUserClusters(ctx, req.Attribute(string(config.RequestUserId)).(string), req.QueryParameter("search"), current, pageSize, order, queryParam.WhereQuery, queryParam.WhereArgs)
 	common.ResponseSuccess(resp, result)
 }

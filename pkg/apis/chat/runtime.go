@@ -2,7 +2,6 @@ package chat
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -15,7 +14,6 @@ import (
 	"github.com/efucloud/kube-keeper/pkg/models/dtos"
 	"github.com/efucloud/kube-keeper/pkg/utils"
 	"github.com/mark3labs/mcp-go/mcp"
-	openai "github.com/sashabaranov/go-openai"
 )
 
 type ChatContext = dtos.ChatContext
@@ -37,11 +35,6 @@ type ChatRequest struct {
 	CNCFInfo       string
 	AvailableTools []mcp.Tool
 }
-
-const (
-	defaultSessionTTL = 30 * time.Minute
-	toolPreviewLimit  = 1200
-)
 
 func ensureAssistantMessageID(req ChatRequest) string {
 	return newEventID("msg")
@@ -205,48 +198,6 @@ func ensureSession(req ChatRequest) (ChatRequest, []visibleMessage, bool) {
 	return req, history, false
 }
 
-func appendSessionHistory(sessionID string, history []visibleMessage, userInput, assistantOutput string) {
-	if strings.TrimSpace(sessionID) == "" {
-		return
-	}
-
-	newHistory := make([]visibleMessage, 0, len(history)+2)
-	newHistory = append(newHistory, history...)
-	newHistory = append(newHistory, visibleMessage{
-		Role:    openai.ChatMessageRoleUser,
-		Content: userInput,
-	})
-	newHistory = append(newHistory, visibleMessage{
-		Role:    openai.ChatMessageRoleAssistant,
-		Content: assistantOutput,
-	})
-
-	sessionStore.mu.Lock()
-	sessionStore.data[sessionID] = visibleSession{
-		Messages: newHistory,
-		Expires:  time.Now().Add(defaultSessionTTL),
-	}
-	sessionStore.mu.Unlock()
-}
-
-func toOpenAIMessages(history []visibleMessage) []openai.ChatCompletionMessage {
-	if len(history) == 0 {
-		return nil
-	}
-	result := make([]openai.ChatCompletionMessage, 0, len(history))
-	for _, message := range history {
-		role := strings.TrimSpace(message.Role)
-		if role == "" {
-			continue
-		}
-		result = append(result, openai.ChatCompletionMessage{
-			Role:    role,
-			Content: message.Content,
-		})
-	}
-	return result
-}
-
 func buildMCPClient(req ChatRequest) *client2.MCPClient {
 	cluster := strings.TrimSpace(req.Context.Cluster)
 	if cluster == "" {
@@ -278,14 +229,6 @@ func withRequestMeta(req ChatRequest, event StreamEvent) StreamEvent {
 		event.SessionId = req.SessionId
 	}
 	return event
-}
-
-func encodePlan(plan interface{}) string {
-	body, err := json.Marshal(plan)
-	if err != nil {
-		return fmt.Sprintf("%v", plan)
-	}
-	return string(body)
 }
 
 func truncateForEvent(content string, maxLen int) string {

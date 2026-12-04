@@ -80,8 +80,6 @@ func (repo *AccountRepository) ChangeStatusAccount(ctx context.Context, model dt
 	if errorData.IsNotNil() {
 		errorData.ResponseCode = http.StatusInternalServerError
 		errorData.MsgCode = config2.MsgCodeUpdateRecordFailed
-	} else {
-		//todo 多条更新
 	}
 	return
 }

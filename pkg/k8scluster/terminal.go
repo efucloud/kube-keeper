@@ -96,7 +96,7 @@ func (t *TerminalSession) pongHandler(appData string) error {
 // setupWebsocketHandlers sets up ping/pong and read limit
 func (t *TerminalSession) setupWebsocketHandlers() {
 	t.wsConn.SetReadLimit(maxMessageSize)
-	t.wsConn.SetReadDeadline(time.Now().Add(pongWait))
+	_ = t.wsConn.SetReadDeadline(time.Now().Add(pongWait))
 	t.wsConn.SetPongHandler(t.pongHandler)
 }
 

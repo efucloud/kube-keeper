@@ -450,18 +450,3 @@ func marshalAnyCompact(value interface{}) string {
 	}
 	return string(body)
 }
-
-func reqPreferredAgent(req ChatRequest) string {
-	return ""
-}
-
-func hintTextOrDefault(value interface{}, language string) string {
-	hint := strings.TrimSpace(safeString(value))
-	if hint != "" {
-		return hint
-	}
-	if isEnglishChatLanguage(language) {
-		return "Pending approval"
-	}
-	return "待确认变更"
-}

@@ -28,7 +28,7 @@ type DictionaryLines []DictionaryLine
 func (DictionaryLines) GormDataType() string { return "jsonmap" }
 
 func (DictionaryLines) GormDBDataType(db *gorm.DB, _ *schema.Field) string {
-	switch db.Dialector.Name() {
+	switch db.Name() {
 	case "sqlite":
 		return "JSON"
 	case "mysql":

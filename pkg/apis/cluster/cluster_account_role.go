@@ -100,7 +100,7 @@ func (r ClusterAccountRoleResource) create(req *restful.Request, resp *restful.R
 		result      dtos2.ClusterAccountRoleDetail
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -130,7 +130,7 @@ func (r ClusterAccountRoleResource) get(req *restful.Request, resp *restful.Resp
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -161,7 +161,7 @@ func (r ClusterAccountRoleResource) delete(req *restful.Request, resp *restful.R
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
 	errorData.Lang = lang
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}
@@ -188,7 +188,7 @@ func (r ClusterAccountRoleResource) list(req *restful.Request, resp *restful.Res
 		requestInfo structs.RequestInfo
 	)
 	lang := common.GetLanguageFromReq(req, config2.RequestLanguage)
-	ctx := context.WithValue(context.Background(), config2.RequestLanguage, lang)
+	ctx := context.WithValue(context.Background(), config2.ContextRequestLanguage, lang)
 	if reqCtx := req.Attribute(config2.RequestContext); reqCtx != nil {
 		ctx = reqCtx.(context.Context)
 	}

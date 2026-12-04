@@ -349,7 +349,7 @@ func (svc *NamespaceService) StreamImageAsTar(ctx context.Context, requestInfo s
 
 	registryHost := ref.Context().RegistryStr()
 
-	var auth authn.Authenticator = authn.Anonymous // 默认匿名
+	auth := authn.Authenticator(authn.Anonymous) // 默认匿名
 	// Step 3: 查询该命名空间下是否配置了此 registry 的认证
 	var (
 		cluster     dtos2.ClusterDetail
@@ -617,76 +617,76 @@ func (svc *NamespaceService) Dashboard(ctx context.Context, requestInfo structs.
 	var m int64
 	pod, _ := clientSet.K8sClientSet.CoreV1().Pods(requestInfo.Namespace).List(ctx, option)
 	dashboard.Pods = int64(len(pod.Items))
-	if pod.ListMeta.RemainingItemCount != nil {
-		m = *pod.ListMeta.RemainingItemCount
+	if pod.RemainingItemCount != nil {
+		m = *pod.RemainingItemCount
 		dashboard.Pods += m
 	}
 	deploy, _ := clientSet.K8sClientSet.AppsV1().Deployments(requestInfo.Namespace).List(ctx, option)
 	dashboard.Deployments = int64(len(deploy.Items))
-	if deploy.ListMeta.RemainingItemCount != nil {
-		m = *deploy.ListMeta.RemainingItemCount
+	if deploy.RemainingItemCount != nil {
+		m = *deploy.RemainingItemCount
 		dashboard.Deployments += m
 	}
 	st, _ := clientSet.K8sClientSet.AppsV1().StatefulSets(requestInfo.Namespace).List(ctx, option)
 	dashboard.StatefulSets = int64(len(st.Items))
-	if st.ListMeta.RemainingItemCount != nil {
-		m = *st.ListMeta.RemainingItemCount
+	if st.RemainingItemCount != nil {
+		m = *st.RemainingItemCount
 		dashboard.StatefulSets += m
 	}
 	ds, _ := clientSet.K8sClientSet.AppsV1().DaemonSets(requestInfo.Namespace).List(ctx, option)
 	dashboard.DaemonSets = int64(len(ds.Items))
-	if ds.ListMeta.RemainingItemCount != nil {
-		m = *ds.ListMeta.RemainingItemCount
+	if ds.RemainingItemCount != nil {
+		m = *ds.RemainingItemCount
 		dashboard.DaemonSets += m
 	}
 	job, _ := clientSet.K8sClientSet.BatchV1().Jobs(requestInfo.Namespace).List(ctx, option)
 	dashboard.Job = int64(len(job.Items))
-	if job.ListMeta.RemainingItemCount != nil {
-		m = *job.ListMeta.RemainingItemCount
+	if job.RemainingItemCount != nil {
+		m = *job.RemainingItemCount
 		dashboard.Job += m
 	}
 	cronjob, _ := clientSet.K8sClientSet.BatchV1().CronJobs(requestInfo.Namespace).List(ctx, option)
 	dashboard.CronJob = int64(len(cronjob.Items))
-	if cronjob.ListMeta.RemainingItemCount != nil {
-		m = *cronjob.ListMeta.RemainingItemCount
+	if cronjob.RemainingItemCount != nil {
+		m = *cronjob.RemainingItemCount
 		dashboard.CronJob += m
 	}
 	configmap, _ := clientSet.K8sClientSet.CoreV1().ConfigMaps(requestInfo.Namespace).List(ctx, option)
 	dashboard.ConfigMap = int64(len(configmap.Items))
-	if configmap.ListMeta.RemainingItemCount != nil {
-		m = *configmap.ListMeta.RemainingItemCount
+	if configmap.RemainingItemCount != nil {
+		m = *configmap.RemainingItemCount
 		dashboard.ConfigMap += m
 	}
 	secret, _ := clientSet.K8sClientSet.CoreV1().Secrets(requestInfo.Namespace).List(ctx, option)
 	dashboard.Secret = int64(len(secret.Items))
-	if secret.ListMeta.RemainingItemCount != nil {
-		m = *secret.ListMeta.RemainingItemCount
+	if secret.RemainingItemCount != nil {
+		m = *secret.RemainingItemCount
 		dashboard.Secret += m
 	}
 	service, _ := clientSet.K8sClientSet.CoreV1().Services(requestInfo.Namespace).List(ctx, option)
 	dashboard.Service = int64(len(service.Items))
-	if service.ListMeta.RemainingItemCount != nil {
-		m = *service.ListMeta.RemainingItemCount
+	if service.RemainingItemCount != nil {
+		m = *service.RemainingItemCount
 		dashboard.Service += m
 	}
 	ingress, _ := clientSet.K8sClientSet.NetworkingV1().Ingresses(requestInfo.Namespace).List(ctx, option)
 	dashboard.Ingress = int64(len(ingress.Items))
-	if ingress.ListMeta.RemainingItemCount != nil {
-		m = *ingress.ListMeta.RemainingItemCount
+	if ingress.RemainingItemCount != nil {
+		m = *ingress.RemainingItemCount
 		dashboard.Ingress += m
 	}
 	option.FieldSelector = "type=helm.sh/release.v1"
 	helm, _ := clientSet.K8sClientSet.CoreV1().Secrets(requestInfo.Namespace).List(ctx, option)
 	dashboard.HelmInstance = int64(len(helm.Items))
-	if helm.ListMeta.RemainingItemCount != nil {
-		m = *helm.ListMeta.RemainingItemCount
+	if helm.RemainingItemCount != nil {
+		m = *helm.RemainingItemCount
 		dashboard.HelmInstance += m
 	}
 	option.FieldSelector = ""
 	pvc, _ := clientSet.K8sClientSet.CoreV1().PersistentVolumeClaims(requestInfo.Namespace).List(ctx, option)
 	dashboard.PVC = int64(len(pvc.Items))
-	if pvc.ListMeta.RemainingItemCount != nil {
-		m = *pvc.ListMeta.RemainingItemCount
+	if pvc.RemainingItemCount != nil {
+		m = *pvc.RemainingItemCount
 		dashboard.PVC += m
 	}
 	return

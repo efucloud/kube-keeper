@@ -28,7 +28,7 @@ func GetHttpResponse(url string) (body []byte, err error) {
 	if err != nil {
 		return
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err = io.ReadAll(res.Body)
 	return

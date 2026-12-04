@@ -35,6 +35,9 @@ func InitClusterData(ctx context.Context, cluster dtos.ClusterDetail) {
 				AggregationRule: item.Rule.AggregationRule,
 			}
 			_, err = client.K8sClientSet.RbacV1().ClusterRoles().Create(ctx, &createRole, metav1.CreateOptions{})
+		} else if err != nil {
+			config.Logger.Errorf("get cluster role %s failed: %v", item.Name, err)
+			continue
 		} else {
 			role.Labels = labels
 			if role.Annotations == nil {
@@ -44,6 +47,9 @@ func InitClusterData(ctx context.Context, cluster dtos.ClusterDetail) {
 			role.Rules = item.Rule.Rules
 			role.AggregationRule = item.Rule.AggregationRule
 			_, err = client.K8sClientSet.RbacV1().ClusterRoles().Update(ctx, role, metav1.UpdateOptions{})
+		}
+		if err != nil {
+			config.Logger.Errorf("initialize cluster role %s failed: %v", item.Name, err)
 		}
 	}
 }

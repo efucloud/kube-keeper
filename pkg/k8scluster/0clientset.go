@@ -124,7 +124,7 @@ func (client *ClusterClientSet) GetResourceMapping(apiVersion, kind string) (*me
 		return nil, fmt.Errorf("kind is required for apiVersion %q", apiVersion)
 	}
 	if client.DiscoveryClient == nil {
-		return nil, fmt.Errorf("Kubernetes discovery client is not initialized")
+		return nil, fmt.Errorf("kubernetes discovery client is not initialized")
 	}
 
 	resourceList, err := client.DiscoveryClient.ServerResourcesForGroupVersion(apiVersion)
@@ -237,6 +237,11 @@ func NewAdminClientSetForConfigByCluster(cluster dtos2.ClusterDetail) (clientSet
 	clientConfig, err := clientcmd.NewClientConfigFromBytes(kc)
 	if err == nil {
 		rc, err = clientConfig.ClientConfig()
+		if err != nil {
+			errorData.Err = err
+			config2.Logger.Error(err)
+			return nil, errorData
+		}
 		rc.QPS = defaultQPS
 		rc.Burst = defaultBurst
 	} else {
@@ -263,6 +268,10 @@ func newUserClientSetForConfigByCluster(cluster dtos2.ClusterDetail, csr dtos2.C
 	clientConfig, err := clientcmd.NewClientConfigFromBytes(kc)
 	if err == nil {
 		rc, err = clientConfig.ClientConfig()
+		if err != nil {
+			config2.Logger.Error(err)
+			return nil, err
+		}
 	}
 	return NewForConfig(rc, cluster.Category, "")
 }
@@ -440,9 +449,9 @@ type Users []struct {
 
 // User holds the user authentication data
 type User struct {
-	ClientCertificateData string `json:"client-certificate-data,omitempty" json:"client-certificate-data,omitempty"`
-	ClientKeyData         string `json:"client-key-data,omitempty" json:"client-key-data,omitempty"`
-	Token                 string `json:"token,omitempty" yaml:"token,omitempty""`
+	ClientCertificateData string `json:"client-certificate-data,omitempty" yaml:"client-certificate-data,omitempty"`
+	ClientKeyData         string `json:"client-key-data,omitempty" yaml:"client-key-data,omitempty"`
+	Token                 string `json:"token,omitempty" yaml:"token,omitempty"`
 }
 
 // KubeConfig holds the necessary data for creating a new KubeConfig file
@@ -450,7 +459,7 @@ type KubeConfig struct {
 	APIVersion     string   `gorm:"type:varchar(255);column:api_version;default:v4" json:"apiVersion,omitempty" yaml:"apiVersion,omitempty"`
 	Clusters       Clusters `json:"clusters,omitempty" yaml:"clusters,omitempty"`
 	Contexts       Contexts `json:"contexts,omitempty" yaml:"contexts,omitempty"`
-	CurrentContext string   `json:"current-context,omitempty" json:"current-context,omitempty"`
+	CurrentContext string   `json:"current-context,omitempty" yaml:"current-context,omitempty"`
 	Kind           string   `json:"kind,omitempty" yaml:"kind,omitempty"`
 	Preferences    struct{} `json:"preferences,omitempty" yaml:"preferences,omitempty"`
 	Users          Users    `json:"users,omitempty" yaml:"users,omitempty"`
@@ -579,7 +588,7 @@ func SyncClusterNamespace(ctx context.Context, requestInfo structs.RequestInfo) 
 			break
 		}
 		namespaces = append(namespaces, list.Items...)
-		listOptions.Continue = list.ListMeta.Continue
+		listOptions.Continue = list.Continue
 		if len(listOptions.Continue) == 0 {
 			break
 		}

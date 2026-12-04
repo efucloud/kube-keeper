@@ -178,7 +178,7 @@ func (m *openAIADKModel) streamCompletion(ctx context.Context, req openai.ChatCo
 		yield(nil, err)
 		return
 	}
-	defer stream.Close()
+	defer func() { _ = stream.Close() }()
 
 	for {
 		resp, recvErr := stream.Recv()

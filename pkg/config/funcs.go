@@ -138,7 +138,7 @@ func (c *Config) Init() {
 }
 func GetLangFromCtx(ctx context.Context) (lang string) {
 	lang = "zh"
-	lan := ctx.Value(RequestLanguage)
+	lan := ctx.Value(ContextRequestLanguage)
 	if lan != nil {
 		lang = lan.(string)
 	}
