@@ -21,7 +21,7 @@ logConfig:
   compress: false
   production: true
 oidcConfig:
-  enable: true
+  enable: false
   clientId: umtsnwb4nvehzfmwaimi5knql
   clientSecret: boowj4iujtvqinyw5grtmqzvpblcc6v7jhpxke5zhiktxn6zw3u
   issuer: https://eauth.efucloud.com
@@ -29,11 +29,11 @@ oidcConfig:
     - admin@efucloud.cn
     - admin@efucloud.com
 adminAccount:
-  username: admin
+  username: admin-local
   password: replace-with-admin-password
   nickname: 系统管理员
-  email: admin@efucloud.com
-  phone: "13988888888"
+  email: admin-local@efucloud.com
+  phone: "13988888889"
 tokenConfig:
   issuer: kube-keeper
   expireSeconds: 86400
