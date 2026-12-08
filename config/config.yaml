@@ -21,7 +21,7 @@ logConfig:
   compress: false
   production: true
 oidcConfig:
-  enable: false
+  enable: true
   clientId: umtsnwb4nvehzfmwaimi5knql
   clientSecret: boowj4iujtvqinyw5grtmqzvpblcc6v7jhpxke5zhiktxn6zw3u
   issuer: https://eauth.efucloud.com
