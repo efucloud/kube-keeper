@@ -37,6 +37,12 @@ func (svc *OAuthService) LoginByOIDC(ctx context.Context, loginParam dtos2.Login
 		userInfo *oidc.UserInfo
 		account  dtos2.AccountDetail
 	)
+	if config.AuthProvider == nil {
+		errorData.Err = errors.New("OIDC provider is not initialized")
+		errorData.ResponseCode = http.StatusInternalServerError
+		config.Logger.Error(errorData.Err)
+		return
+	}
 	oauthCfg := &oauth2.Config{
 		ClientID:     config.ApplicationConfig.OidcConfig.ClientId,
 		ClientSecret: config.ApplicationConfig.OidcConfig.ClientSecret,
@@ -45,46 +51,61 @@ func (svc *OAuthService) LoginByOIDC(ctx context.Context, loginParam dtos2.Login
 	}
 	token, errorData.Err = oauthCfg.Exchange(ctx, loginParam.Code)
 	if errorData.IsNotNil() {
+		config.Logger.Errorf("exchange OIDC authorization code: %v", errorData.Err)
+		errorData.ResponseCode = http.StatusInternalServerError
+		return
+	}
+	if token == nil || token.AccessToken == "" {
+		errorData.Err = errors.New("OIDC token exchange returned an empty access token")
+		errorData.ResponseCode = http.StatusInternalServerError
 		config.Logger.Error(errorData.Err)
 		return
-	} else {
-		userInfo, errorData.Err = config.AuthProvider.UserInfo(ctx, oauth2.StaticTokenSource(&oauth2.Token{
-			AccessToken: token.AccessToken,
-			TokenType:   "Bearer", // The UserInfo endpoint requires a bearer token as per RFC6750
-		}))
-		if errorData.IsNotNil() {
-			config.Logger.Error(errorData.Err)
-			return
-		}
-		var (
-			create dtos2.AccountCreate
-		)
-		accSvc := AccountService{}
-		errorData.Err = userInfo.Claims(&create)
-		if errorData.IsNotNil() {
-			config.Logger.Error(errorData.Err)
-			return
-		}
-		create.Role = "none"
-		if common.StringInArray(create.Email, config.ApplicationConfig.OidcConfig.AdminEmails) {
-			create.Role = "admin"
-		}
-		_, errorData = accSvc.CreateOrUpdateAccount(ctx, create)
-		if errorData.IsNotNil() {
-			config.Logger.Error(errorData.Err)
-			return
-		}
-		account, errorData = accSvc.GetAccountByID(ctx, create.ID)
-		if errorData.IsNotNil() {
-			config.Logger.Error(errorData.Err)
-			return
-		}
-		if !account.Enable {
-			errorData.Err = errors.New("account is disabled")
-			errorData.MsgCode = config.MsgCodeUsernameOrPasswordNotRight
-			errorData.ResponseCode = http.StatusUnauthorized
-			return
-		}
+	}
+
+	userInfo, errorData.Err = config.AuthProvider.UserInfo(ctx, oauth2.StaticTokenSource(&oauth2.Token{
+		AccessToken: token.AccessToken,
+		TokenType:   "Bearer", // The UserInfo endpoint requires a bearer token as per RFC6750
+	}))
+	if errorData.IsNotNil() {
+		config.Logger.Errorf("get OIDC user info: %v", errorData.Err)
+		errorData.ResponseCode = http.StatusInternalServerError
+		return
+	}
+	if userInfo == nil {
+		errorData.Err = errors.New("OIDC user info response is empty")
+		errorData.ResponseCode = http.StatusInternalServerError
+		config.Logger.Error(errorData.Err)
+		return
+	}
+
+	var (
+		create dtos2.AccountCreate
+	)
+	accSvc := AccountService{}
+	errorData.Err = userInfo.Claims(&create)
+	if errorData.IsNotNil() {
+		config.Logger.Error(errorData.Err)
+		return
+	}
+	create.Role = "none"
+	if common.StringInArray(create.Email, config.ApplicationConfig.OidcConfig.AdminEmails) {
+		create.Role = "admin"
+	}
+	_, errorData = accSvc.CreateOrUpdateAccount(ctx, create)
+	if errorData.IsNotNil() {
+		config.Logger.Error(errorData.Err)
+		return
+	}
+	account, errorData = accSvc.GetAccountByID(ctx, create.ID)
+	if errorData.IsNotNil() {
+		config.Logger.Error(errorData.Err)
+		return
+	}
+	if !account.Enable {
+		errorData.Err = errors.New("account is disabled")
+		errorData.MsgCode = config.MsgCodeUsernameOrPasswordNotRight
+		errorData.ResponseCode = http.StatusUnauthorized
+		return
 	}
 	tokenSvc := SystemTokenService{}
 	response, errorData = tokenSvc.IssueAccessToken(ctx, account)
